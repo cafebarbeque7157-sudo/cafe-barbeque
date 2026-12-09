@@ -19,6 +19,8 @@ export default function Home() {
   const [cart,setCart]=useState<Record<string,number>>({});
   const [customer,setCustomer]=useState({name:"",phone:"",address:""});
   const [cartOpen,setCartOpen]=useState(false);
+  const [orderStatus,setOrderStatus]=useState("");
+  const [placingOrder,setPlacingOrder]=useState(false);
   useEffect(()=>{let live=true;(async()=>{
     if(!supabase){setLoadError("Menu is temporarily unavailable.");setLoading(false);return;}
     const [{data,error},{data:settings}]=await Promise.all([
@@ -36,12 +38,20 @@ export default function Home() {
   const count=Object.values(cart).reduce((a,b)=>a+b,0);
   const total=dishes.reduce((sum,d)=>sum+((d.price_options?.length?d.price_options.reduce((s,o)=>s+o.price*(cart[`${d.id}::${o.label}`]||0),0):d.price*(cart[d.id]||0))),0);
   const addToCart=(key:string)=>{setCart(v=>({...v,[key]:(v[key]||0)+1}));setCartOpen(true);};
-  const order=()=>{
-    if(!customer.name.trim()||!customer.phone.trim()||!customer.address.trim()||!count)return;
+  const order=async()=>{
+    if(!supabase||!customer.name.trim()||!customer.phone.trim()||!customer.address.trim()||!count||placingOrder)return;
+    setPlacingOrder(true);setOrderStatus("Saving your order…");
     const orderNo="CB"+Date.now().toString().slice(-7);
-    const lines=dishes.flatMap(d=>d.price_options?.length?d.price_options.filter(o=>cart[`${d.id}::${o.label}`]).map(o=>`• ${d.name} (${o.label}) x ${cart[`${d.id}::${o.label}`]} = ₹${o.price*cart[`${d.id}::${o.label}`]}`):(cart[d.id]?[`• ${d.name} x ${cart[d.id]} = ₹${d.price*cart[d.id]}`]:[]));
+    const orderItems=dishes.flatMap(d=>d.price_options?.length
+      ?d.price_options.filter(o=>cart[`${d.id}::${o.label}`]).map(o=>({product_id:d.id,name:d.name,variant:o.label,quantity:cart[`${d.id}::${o.label}`],unit_price:o.price,line_total:o.price*cart[`${d.id}::${o.label}`]}))
+      :(cart[d.id]?[{product_id:d.id,name:d.name,variant:null,quantity:cart[d.id],unit_price:d.price,line_total:d.price*cart[d.id]}]:[]));
+    const {error}=await supabase.from("orders").insert({order_number:orderNo,customer_name:customer.name.trim(),customer_phone:customer.phone.trim(),delivery_address:customer.address.trim(),items:orderItems,total,status:"new"});
+    if(error){setOrderStatus("We could not save your order. Please try again or call the restaurant.");setPlacingOrder(false);return;}
+    const lines=orderItems.map(item=>`• ${item.name}${item.variant?` (${item.variant})`:""} x ${item.quantity} = ₹${item.line_total}`);
     const msg=encodeURIComponent(`CAFE BARBEQUE — NEW ORDER\nOrder: ${orderNo}\n\n${lines.join("\n")}\n\nTotal: ₹${total}\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nAddress: ${customer.address}`);
-    window.open(`https://wa.me/${whatsapp}?text=${msg}`,"_blank","noopener,noreferrer");
+    setOrderStatus(`Order ${orderNo} saved. Opening WhatsApp…`);
+    setCart({});setCustomer({name:"",phone:"",address:""});setPlacingOrder(false);
+    window.location.href=`https://wa.me/${whatsapp}?text=${msg}`;
   };
   return <main>
     <header className="nav wrap"><a className="brand" href="/">{logoUrl&&<img src={logoUrl} alt="CAFE BARBEQUE logo"/>}<span>CAFE <b>BARBEQUE</b><small>MENU</small></span></a><button className="outline-btn" onClick={()=>setCartOpen(true)}>Your order <span className="count">{count}</span></button></header>
@@ -52,6 +62,6 @@ export default function Home() {
     </section>
     <div className="sticky-cart"><div className="sticky-cart-summary"><b>{count} {count===1?"item":"items"} in cart</b><span>₹{total}</span></div><button className="gold-btn" onClick={()=>setCartOpen(true)}>VIEW CART ↗</button></div>
 
-    {cartOpen&&<div className="overlay" onClick={()=>setCartOpen(false)}><section className="cart-panel" onClick={e=>e.stopPropagation()}><div className="cart-head"><div><p className="eyebrow">YOUR SELECTION</p><h2>Your <em>order.</em></h2></div><button className="close-btn" onClick={()=>setCartOpen(false)}>×</button></div>{dishes.flatMap(d=>d.price_options?.length?d.price_options.filter(o=>cart[`${d.id}::${o.label}`]).map(o=><div className="cart-line" key={`${d.id}::${o.label}`}><div><b>{d.name} ({o.label})</b><small>₹{o.price} each</small></div><div className="qty"><button onClick={()=>setCart(v=>({...v,[`${d.id}::${o.label}`]:Math.max(0,(v[`${d.id}::${o.label}`]||0)-1)}))}>−</button>{cart[`${d.id}::${o.label}`]}<button onClick={()=>setCart(v=>({...v,[`${d.id}::${o.label}`]:(v[`${d.id}::${o.label}`]||0)+1}))}>＋</button></div><b>₹{o.price*cart[`${d.id}::${o.label}`]}</b></div>):(cart[d.id]?[<div className="cart-line" key={d.id}><div><b>{d.name}</b><small>₹{d.price} each</small></div><div className="qty"><button onClick={()=>setCart(v=>({...v,[d.id]:Math.max(0,(v[d.id]||0)-1)}))}>−</button>{cart[d.id]}<button onClick={()=>setCart(v=>({...v,[d.id]:(v[d.id]||0)+1}))}>＋</button></div><b>₹{d.price*cart[d.id]}</b></div>]:[]))}{!count&&<p className="muted">Your cart is waiting for something delicious.</p>}<div className="cart-total"><span>Subtotal</span><b>₹{total}</b></div><p className="eyebrow">DELIVERY DETAILS</p><input placeholder="Your name" value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})}/><input placeholder="Phone number" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})}/><textarea placeholder="Delivery address" value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})}/><button className="gold-btn full" disabled={!count||!customer.name||!customer.phone||!customer.address} onClick={order}>SEND ORDER ON WHATSAPP ↗</button><small className="muted">WhatsApp opens with your order ready. Press Send to place it with the restaurant.</small></section></div>}
+    {cartOpen&&<div className="overlay" onClick={()=>setCartOpen(false)}><section className="cart-panel" onClick={e=>e.stopPropagation()}><div className="cart-head"><div><p className="eyebrow">YOUR SELECTION</p><h2>Your <em>order.</em></h2></div><button className="close-btn" onClick={()=>setCartOpen(false)}>×</button></div>{dishes.flatMap(d=>d.price_options?.length?d.price_options.filter(o=>cart[`${d.id}::${o.label}`]).map(o=><div className="cart-line" key={`${d.id}::${o.label}`}><div><b>{d.name} ({o.label})</b><small>₹{o.price} each</small></div><div className="qty"><button onClick={()=>setCart(v=>({...v,[`${d.id}::${o.label}`]:Math.max(0,(v[`${d.id}::${o.label}`]||0)-1)}))}>−</button>{cart[`${d.id}::${o.label}`]}<button onClick={()=>setCart(v=>({...v,[`${d.id}::${o.label}`]:(v[`${d.id}::${o.label}`]||0)+1}))}>＋</button></div><b>₹{o.price*cart[`${d.id}::${o.label}`]}</b></div>):(cart[d.id]?[<div className="cart-line" key={d.id}><div><b>{d.name}</b><small>₹{d.price} each</small></div><div className="qty"><button onClick={()=>setCart(v=>({...v,[d.id]:Math.max(0,(v[d.id]||0)-1)}))}>−</button>{cart[d.id]}<button onClick={()=>setCart(v=>({...v,[d.id]:(v[d.id]||0)+1}))}>＋</button></div><b>₹{d.price*cart[d.id]}</b></div>]:[]))}{!count&&<p className="muted">Your cart is waiting for something delicious.</p>}<div className="cart-total"><span>Subtotal</span><b>₹{total}</b></div><p className="eyebrow">DELIVERY DETAILS</p><input placeholder="Your name" value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})}/><input placeholder="Phone number" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})}/><textarea placeholder="Delivery address" value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})}/><button className="gold-btn full" disabled={!count||!customer.name||!customer.phone||!customer.address} onClick={order}>{placingOrder?"PLACING ORDER…":"PLACE ORDER · CONTINUE TO WHATSAPP ↗"}</button>{orderStatus&&<small className="muted">{orderStatus}</small>}<small className="muted">Your order is saved for the restaurant. WhatsApp opens next; press Send to notify the restaurant.</small></section></div>}
   </main>;
 }
