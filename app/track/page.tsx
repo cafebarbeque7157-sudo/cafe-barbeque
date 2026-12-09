@@ -1,0 +1,125 @@
+"use client";
+import { useEffect, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const supabase = url && key ? createClient(url, key) : null;
+
+type TrackedOrder = {
+  order_number: string;
+  customer_name: string;
+  items: { name: string; variant?: string | null; quantity: number; line_total: number }[];
+  total: number;
+  status: string;
+  created_at: string;
+  customer_notes: string | null;
+};
+
+const stages = [
+  { key: "new", label: "Order Placed", detail: "We have received your order." },
+  { key: "confirmed", label: "Accepted", detail: "The restaurant has accepted your order." },
+  { key: "preparing", label: "Preparing", detail: "Your food is being prepared fresh." },
+  { key: "out_for_delivery", label: "Out for Delivery", detail: "Your order is on its way." },
+  { key: "completed", label: "Completed", detail: "Your order has been completed." },
+];
+
+export default function TrackOrderPage() {
+  const [code, setCode] = useState("");
+  const [phone, setPhone] = useState("");
+  const [order, setOrder] = useState<TrackedOrder | null>(null);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function findOrder() {
+    if (!supabase || !code.trim() || !phone.trim()) return;
+    setLoading(true);
+    setMessage("");
+    const { data, error } = await supabase.rpc("track_customer_order", {
+      p_order_number: code.trim().toUpperCase(),
+      p_customer_phone: phone.trim(),
+    });
+    if (error) {
+      setOrder(null);
+      setMessage("We could not check the order right now. Please try again.");
+    } else if (!data || data.length === 0) {
+      setOrder(null);
+      setMessage("No matching order found. Check the Order Code and phone number.");
+    } else {
+      setOrder(data[0] as TrackedOrder);
+      setMessage("Order details loaded.");
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    if (!order || !supabase) return;
+    const timer = window.setInterval(async () => {
+      const { data } = await supabase.rpc("track_customer_order", {
+        p_order_number: order.order_number,
+        p_customer_phone: phone.trim(),
+      });
+      if (data?.length) setOrder(data[0] as TrackedOrder);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [order?.order_number, phone]);
+
+  const currentIndex = order ? stages.findIndex(s => s.key === order.status) : -1;
+  const cancelled = order?.status === "cancelled";
+
+  return (
+    <main style={{ minHeight: "100vh", background: "#10100f", color: "#f5f0e6", padding: "24px 16px 64px" }}>
+      <div style={{ maxWidth: 720, margin: "0 auto" }}>
+        <a href="/menu" style={{ color: "#d6b66d", textDecoration: "none", letterSpacing: 1, fontSize: 13 }}>← BACK TO MENU</a>
+        <header style={{ padding: "36px 0 24px" }}>
+          <p style={{ color: "#d6b66d", letterSpacing: 3, fontSize: 11 }}>CAFE BARBEQUE · KUNDARA</p>
+          <h1 style={{ fontSize: "clamp(34px,7vw,52px)", margin: "8px 0" }}>Track your <em>order.</em></h1>
+          <p style={{ color: "#aaa49a" }}>Enter your Order Code and phone number to see live order progress.</p>
+        </header>
+
+        <section style={{ background: "#1b1a17", border: "1px solid #39352d", borderRadius: 16, padding: 22 }}>
+          <label style={{ display: "block", color: "#d6b66d", fontSize: 12, marginBottom: 7 }}>ORDER CODE</label>
+          <input value={code} onChange={e => setCode(e.target.value)} placeholder="Example: CBXXXXXXXXXX" autoCapitalize="characters" style={fieldStyle} />
+          <label style={{ display: "block", color: "#d6b66d", fontSize: 12, margin: "16px 0 7px" }}>PHONE NUMBER USED FOR ORDER</label>
+          <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="Your phone number" inputMode="tel" style={fieldStyle} />
+          <button onClick={findOrder} disabled={loading || !code.trim() || !phone.trim()} style={{ ...buttonStyle, opacity: loading || !code.trim() || !phone.trim() ? .55 : 1 }}>
+            {loading ? "CHECKING…" : "TRACK ORDER"}
+          </button>
+          {message && <p style={{ color: "#c7bfae", fontSize: 13, marginBottom: 0 }}>{message}</p>}
+        </section>
+
+        {order && <section style={{ marginTop: 20, background: "#1b1a17", border: "1px solid #39352d", borderRadius: 16, padding: 22 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+            <div><p style={{ color: "#d6b66d", fontSize: 11, letterSpacing: 2, margin: 0 }}>ORDER NUMBER</p><h2 style={{ margin: "6px 0" }}>{order.order_number}</h2></div>
+            <span style={{ color: cancelled ? "#ff9b8f" : "#d6b66d", border: "1px solid currentColor", padding: "7px 12px", borderRadius: 30, fontSize: 12 }}>{cancelled ? "CANCELLED" : stages[currentIndex]?.label || order.status}</span>
+          </div>
+          <p style={{ color: "#aaa49a", fontSize: 13 }}>Placed {new Date(order.created_at).toLocaleString("en-IN")}</p>
+          {cancelled ? <p style={{ color: "#ff9b8f" }}>This order was cancelled. Please contact the restaurant if you need help.</p> :
+            <div style={{ margin: "26px 0" }}>
+              {stages.map((stage, i) => {
+                const done = currentIndex >= i;
+                const active = currentIndex === i;
+                return <div key={stage.key} style={{ display: "flex", gap: 14, minHeight: 68 }}>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 22 }}>
+                    <span style={{ width: 18, height: 18, borderRadius: 20, background: done ? "#d6b66d" : "#39352d", border: "2px solid " + (done ? "#d6b66d" : "#70695b") }} />
+                    {i < stages.length - 1 && <span style={{ width: 2, flex: 1, background: done && currentIndex > i ? "#d6b66d" : "#39352d" }} />}
+                  </div>
+                  <div style={{ paddingBottom: 16 }}><b style={{ color: active ? "#e5c77e" : done ? "#f5f0e6" : "#777168" }}>{stage.label}</b><p style={{ margin: "4px 0 0", fontSize: 12, color: "#999187" }}>{stage.detail}</p></div>
+                </div>;
+              })}
+            </div>}
+          <div style={{ borderTop: "1px solid #39352d", paddingTop: 16 }}>
+            <h3 style={{ color: "#d6b66d", fontSize: 13, letterSpacing: 1 }}>ORDER SUMMARY</h3>
+            {(order.items || []).map((item, i) => <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "7px 0", fontSize: 13 }}><span>{item.name}{item.variant ? " (" + item.variant + ")" : ""} × {item.quantity}</span><b>₹{Number(item.line_total).toFixed(0)}</b></div>)}
+            {order.customer_notes && <p style={{ color: "#c6bba7", fontSize: 13 }}>Special instructions: {order.customer_notes}</p>}
+            <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #39352d", marginTop: 10, paddingTop: 14, fontSize: 18 }}><b>Total</b><b style={{ color: "#e5c77e" }}>₹{Number(order.total).toFixed(0)}</b></div>
+          </div>
+          <p style={{ color: "#777168", fontSize: 11, marginTop: 18 }}>Order status refreshes automatically every few seconds while this page is open.</p>
+        </section>}
+      </div>
+    </main>
+  );
+}
+
+const fieldStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", background: "#10100f", color: "#f5f0e6", border: "1px solid #514a3c", borderRadius: 9, padding: "14px 12px", fontSize: 16 };
+const buttonStyle: React.CSSProperties = { width: "100%", marginTop: 18, border: 0, borderRadius: 9, padding: 15, background: "#d6b66d", color: "#16130d", fontWeight: 700, letterSpacing: 1, cursor: "pointer" };
