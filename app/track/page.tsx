@@ -30,6 +30,9 @@ export default function TrackOrderPage() {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyOrderCode() { try { await navigator.clipboard.writeText(order?.order_number || code.trim().toUpperCase()); setCopyStatus("Order code copied."); } catch { setCopyStatus("Copy is unavailable. Please select the code and copy it."); } }
 
   async function findOrder() {
     if (!supabase || !code.trim() || !phone.trim()) return;
@@ -90,7 +93,7 @@ export default function TrackOrderPage() {
 
         {order && <section style={{ marginTop: 20, background: "#1b1a17", border: "1px solid #39352d", borderRadius: 16, padding: 22 }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-            <div><p style={{ color: "#d6b66d", fontSize: 11, letterSpacing: 2, margin: 0 }}>ORDER NUMBER</p><h2 style={{ margin: "6px 0" }}>{order.order_number}</h2></div>
+            <div><p style={{ color: "#d6b66d", fontSize: 11, letterSpacing: 2, margin: 0 }}>ORDER NUMBER</p><h2 style={{ margin: "6px 0" }}>{order.order_number}</h2><button onClick={copyOrderCode} style={{ ...buttonStyle, width: "auto", marginTop: 4, padding: "9px 13px" }}>COPY ORDER CODE</button>{copyStatus && <p style={{ color: "#c7bfae", fontSize: 12 }}>{copyStatus}</p>}</div>
             <span style={{ color: cancelled ? "#ff9b8f" : "#d6b66d", border: "1px solid currentColor", padding: "7px 12px", borderRadius: 30, fontSize: 12 }}>{cancelled ? "CANCELLED" : stages[currentIndex]?.label || order.status}</span>
           </div>
           <p style={{ color: "#aaa49a", fontSize: 13 }}>Placed {new Date(order.created_at).toLocaleString("en-IN")}</p>
