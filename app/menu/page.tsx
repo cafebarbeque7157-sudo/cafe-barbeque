@@ -17,7 +17,9 @@ export default function Home() {
   const [loadError,setLoadError]=useState("");
   const [category,setCategory]=useState("All");
   const [cart,setCart]=useState<Record<string,number>>({});
-  const [customer,setCustomer]=useState({name:"",phone:"",address:""});\n  const [customerNotes,setCustomerNotes]=useState("");\n  const [placedOrderNumber,setPlacedOrderNumber]=useState("");
+  const [customer,setCustomer]=useState({name:"",phone:"",address:""});
+  const [customerNotes,setCustomerNotes]=useState("");
+  const [placedOrderNumber,setPlacedOrderNumber]=useState("");
   const [cartOpen,setCartOpen]=useState(false);
   const [orderStatus,setOrderStatus]=useState("");
   const [placingOrder,setPlacingOrder]=useState(false);
@@ -55,7 +57,8 @@ export default function Home() {
     setCart({});setCustomer({name:"",phone:"",address:""});setCustomerNotes("");setLocationLink("");setLocationStatus("");setPlacingOrder(false);
     setCartOpen(false);
   };
-  return <main>\n    {placedOrderNumber&&<div className="overlay" onClick={()=>setPlacedOrderNumber("")}><section className="cart-panel" onClick={e=>e.stopPropagation()}><div className="cart-head"><div><p className="eyebrow">ORDER PLACED</p><h2>Thank <em>you.</em></h2></div><button className="close-btn" onClick={()=>setPlacedOrderNumber("")}>×</button></div><p>Your order has been sent to CAFE BARBEQUE.</p><h2>{placedOrderNumber}</h2><p className="muted">Save this order number and your phone number to track your order.</p><a className="gold-btn full" href="/track">TRACK MY ORDER ↗</a></section></div>}
+  return <main>
+    {placedOrderNumber&&<div className="overlay" onClick={()=>setPlacedOrderNumber("")}><section className="cart-panel" onClick={e=>e.stopPropagation()}><div className="cart-head"><div><p className="eyebrow">ORDER PLACED</p><h2>Thank <em>you.</em></h2></div><button className="close-btn" onClick={()=>setPlacedOrderNumber("")}>×</button></div><p>Your order has been sent to CAFE BARBEQUE.</p><h2>{placedOrderNumber}</h2><p className="muted">Save this order number and your phone number to track your order.</p><a className="gold-btn full" href="/track">TRACK MY ORDER ↗</a></section></div>}
     <header className="nav wrap"><a className="brand" href="/">{logoUrl&&<img src={logoUrl} alt="CAFE BARBEQUE logo"/>}<span>CAFE <b>BARBEQUE</b><small>MENU</small></span></a><div style={{display:"flex",gap:"10px",alignItems:"center"}}><a className="outline-btn" href="/track">TRACK ORDER</a><button className="outline-btn" onClick={()=>setCartOpen(true)}>Your order <span className="count">{count}</span></button></div></header>
 
     <section className="menu-section wrap" id="menu"><div className="section-top"><div><p className="eyebrow">CAFE BARBEQUE · KUNDARA</p><h2>Our <em>Menu.</em></h2><p className="muted">Food, options and prices.</p><a className="text-link" href="/track">TRACK YOUR ORDER ↗</a></div><button className="outline-btn" onClick={()=>setCartOpen(true)}>VIEW CART ({count})</button></div>
