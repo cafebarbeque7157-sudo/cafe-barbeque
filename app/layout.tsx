@@ -1,4 +1,11 @@
-import './globals.css';
-import type { Metadata } from 'next';
-export const metadata: Metadata = { title: 'CAFE BARBEQUE | Order Online', description: 'Order delicious grilled food from CAFE BARBEQUE, Kundara.' };
-export default function RootLayout({children}:{children:React.ReactNode}) { return <html lang="en"><body>{children}</body></html>; }
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "CAFE BARBEQUE | Grill. Eat. Enjoy.",
+  description: "Arabic-style grills, crispy chicken and more in Kundara, Kerala. Order directly on WhatsApp.",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body>{children}</body></html>;
+}
