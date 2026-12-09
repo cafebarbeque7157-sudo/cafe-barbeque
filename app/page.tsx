@@ -7,13 +7,13 @@ const supabaseKey=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
 const supabase=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey):null;
 type GalleryItem={id:string;name:string;image_url:string};
 export default function Home(){
- const [galleryItems,setGalleryItems]=useState<GalleryItem[]>([]);
+ const [galleryItems,setGalleryItems]=useState<GalleryItem[]>([]);const [rotationItems,setRotationItems]=useState<GalleryItem[]>([]);
  const [logoUrl,setLogoUrl]=useState("");
  const [offers,setOffers]=useState<{id:string;title:string;description:string|null;offer_label:string|null}[]>([]);
  useEffect(()=>{
   let live=true;if(!supabase)return;
   Promise.all([
-   supabase.from("gallery_items").select("id,title,caption,image_url").eq("is_active",true).order("sort_order").order("created_at",{ascending:false}).limit(12),
+   supabase.from("gallery_items").select("id,title,caption,image_url").eq("display_area","gallery").eq("is_active",true).order("sort_order").order("created_at",{ascending:false}).limit(12),
    supabase.from("products").select("id,name,image_url").eq("is_available",true).not("image_url","is",null).order("created_at",{ascending:false}).limit(12),
    supabase.from("site_settings").select("logo_path").eq("id",1).maybeSingle(),
    supabase.from("site_offers").select("id,title,description,offer_label").eq("is_active",true).order("starts_at",{ascending:false}).limit(8)
@@ -21,7 +21,7 @@ export default function Home(){
    if(!live)return;
    const curated=(gallery.data||[]).map((item:any)=>({id:item.id,name:item.title,image_url:item.image_url}));
    const productPhotos=(products.data||[]).map((item:any)=>({id:item.id,name:item.name,image_url:item.image_url}));
-   setGalleryItems(curated.length?curated:productPhotos);
+   setGalleryItems(curated.length?curated:productPhotos);\n   const {data:rotationData}=await supabase.from("gallery_items").select("id,title,caption,image_url").eq("display_area","rotation").eq("is_active",true).order("sort_order").order("created_at",{ascending:false}).limit(12);setRotationItems((rotationData||[]) as GalleryItem[]);
    setOffers((offerData.data||[]) as {id:string;title:string;description:string|null;offer_label:string|null}[]);
    const path=settings.data?.logo_path;
    if(path&&supabase){const {data}=supabase.storage.from("cafe-assets").getPublicUrl(path);setLogoUrl(data.publicUrl)}
@@ -34,7 +34,7 @@ export default function Home(){
   {id:"f3",name:"A feast to share",image_url:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=85"},
   {id:"f4",name:"Made for good times",image_url:"https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=900&q=85"}
  ];
- const photos=galleryItems.length?galleryItems:fallback;
+ const photos=galleryItems.length?galleryItems:fallback;const rotationPhotos=rotationItems.length?rotationItems:photos;
  return <main className="cb-home">
   <div className="announcement">CHARCOAL GRILLED <span>✦</span> FRESHLY PREPARED <span>✦</span> KUNDARA</div>
   <header className="nav wrap"><a className="brand" href="/" aria-label="CAFE BARBEQUE home">{logoUrl?<img className="site-logo" src={logoUrl} alt="CAFE BARBEQUE logo"/>:<span>CAFE <b>BARBEQUE</b><small>GRILL · EAT · ENJOY</small></span>}</a><nav><a href="/">Home</a><Link href="/menu">Menu</Link><a href="/menu#story">Our story</a><a href="/menu#visit">Visit us</a></nav><Link className="outline-btn" href="/menu">ORDER ONLINE ↗</Link></header>
@@ -44,7 +44,7 @@ export default function Home(){
   <section className="ticker"><span>AL FAHAM</span> ✦ <span>SHAWAI</span> ✦ <span>SHAWARMA</span> ✦ <span>BROASTED CHICKEN</span> ✦ <span>BURGERS & MORE</span></section>
   {offers.length>0&&<section className="offers-section wrap"><div className="gallery-heading"><div><p className="eyebrow">FRESH DEALS AT CAFE BARBEQUE</p><h2>Today's <em>offers.</em></h2><p>Limited-time treats, prepared with care.</p></div></div><div className="offers-grid">{offers.map(offer=><article className="offer-card" key={offer.id}>{offer.offer_label&&<span className="offer-badge">{offer.offer_label}</span>}<h3>{offer.title}</h3>{offer.description&&<p>{offer.description}</p>}<Link className="text-link" href="/menu">ORDER NOW ↗</Link></article>)}</div></section>}
   <section className="cb-popular wrap"><div className="gallery-heading"><div><p className="eyebrow">MADE FOR YOUR CRAVINGS</p><h2>Popular <em>favourites.</em></h2><p>Explore the flavours that make every visit special.</p></div><Link className="text-link" href="/menu">VIEW FULL MENU ↗</Link></div><div className="cb-popular-grid">{photos.slice(0,4).map((item,i)=><Link className="cb-popular-card" href="/menu" key={item.id}><img src={item.image_url} alt={item.name}/><span className="cb-popular-number">0{i+1}</span><div><h3>{item.name}</h3><small>EXPLORE MENU ↗</small></div></Link>)}</div></section>
-  <section className="photo3d-section wrap"><div className="gallery-heading"><div><p className="eyebrow">A LITTLE EXTRA DIMENSION</p><h2>Food in <em>motion.</em></h2><p>Take a closer look at our kitchen favourites.</p></div></div><div className="photo3d-stage" aria-label="Rotating 3D food photo gallery"><div className="photo3d-ring">{photos.slice(0,Math.min(photos.length,8)).map((item,i)=><a className="photo3d-card" href={item.image_url} target="_blank" rel="noreferrer" key={item.id} style={{transform:`rotateY(${(360/Math.min(photos.length,8))*i}deg) translateZ(clamp(135px,24vw,245px))`}}><img src={item.image_url} alt={item.name}/><span>{item.name}</span></a>)}</div></div><p className="photo3d-hint">AUTO ROTATING · TAP A PHOTO TO VIEW IT</p></section>
+  <section className="photo3d-section wrap"><div className="gallery-heading"><div><p className="eyebrow">A LITTLE EXTRA DIMENSION</p><h2>Food in <em>motion.</em></h2><p>Take a closer look at our kitchen favourites.</p></div></div><div className="photo3d-stage" aria-label="Rotating 3D food photo gallery"><div className="photo3d-ring">{rotationPhotos.slice(0,Math.min(rotationPhotos.length,8)).map((item,i)=><a className="photo3d-card" href={item.image_url} target="_blank" rel="noreferrer" key={item.id} style={{transform:`rotateY(${(360/Math.min(photos.length,8))*i}deg) translateZ(clamp(135px,24vw,245px))`}}><img src={item.image_url} alt={item.name}/><span>{item.name}</span></a>)}</div></div><p className="photo3d-hint">AUTO ROTATING · TAP A PHOTO TO VIEW IT</p></section>
   <section className="gallery-section wrap"><div className="gallery-heading"><div><p className="eyebrow">A LOOK INSIDE OUR KITCHEN</p><h2>Fresh from <em>our kitchen.</em></h2><p>Real moments and delicious favourites from CAFE BARBEQUE.</p></div><Link className="text-link" href="/menu">VIEW FULL MENU ↗</Link></div><div className="gallery-grid">{photos.slice(0,8).map((item,i)=><a className={"gallery-tile gallery-tile-"+(i%4)} href={item.image_url} target="_blank" rel="noreferrer" key={item.id}><img src={item.image_url} alt={item.name}/><span>{item.name}</span></a>)}</div></section>
   <section className="visit wrap"><p className="eyebrow">YOUR TABLE IS WAITING</p><h2>Meet us in <em>Kundara.</em></h2><p>Kollam – Thirumangalam Road, Elampallor, Kundara, Kerala 691501</p><p>+91 85909 77157</p><div className="hero-actions"><Link className="gold-btn" href="/menu">ORDER ONLINE ↗</Link><a className="text-link" href="https://wa.me/918590977157">CHAT ON WHATSAPP ↗</a></div></section>
   <footer><div className="wrap footer-inner"><div className="brand footer-brand"><span>CAFE <b>BARBEQUE</b><small>GRILL · EAT · ENJOY</small></span></div><p>Good food. Good mood. Always.</p><small>© {new Date().getFullYear()} CAFE BARBEQUE · KUNDARA, KERALA</small></div></footer>
