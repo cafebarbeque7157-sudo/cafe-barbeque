@@ -102,3 +102,14 @@ footer{background:linear-gradient(110deg,#e9e2d4,#dfe8da);border-top:1px solid #
 .gallery-tile:after{background:linear-gradient(transparent,rgba(44,31,23,.78))}
 .gallery-tile span{color:#fff7eb}
 @media(max-width:760px){.site-logo{width:48px;height:48px}.nav{background:rgba(255,250,242,.86)}.gallery-section{border-radius:15px;margin-top:18px;margin-bottom:22px}}
+
+/* Today's offers — warm premium promotional cards */
+.offers-section{padding:54px clamp(18px,4vw,48px);margin:30px auto 36px;border-radius:22px;background:linear-gradient(125deg,rgba(255,250,242,.92),rgba(231,237,222,.92));border:1px solid rgba(173,137,105,.24)}
+.offers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
+.offer-card{position:relative;overflow:hidden;padding:24px;border-radius:16px;background:linear-gradient(145deg,#fffaf2,#f1e2d2);border:1px solid #ddc5ae;box-shadow:0 10px 26px rgba(82,53,34,.09)}
+.offer-card:after{content:"✦";position:absolute;right:16px;bottom:4px;font-size:58px;color:rgba(185,101,67,.12)}
+.offer-card h3{font-family:Georgia,serif;font-size:23px;color:#49372b;margin:10px 0}
+.offer-card p{color:#756b60;line-height:1.55}
+.offer-badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#b96543;color:#fff8ed;font-size:10px;font-weight:800;letter-spacing:1px}
+.offer-card .text-link{display:inline-block;margin-top:12px;font-size:11px;font-weight:800}
+@media(max-width:600px){.offers-section{padding:34px 18px;border-radius:15px}.offers-grid{grid-template-columns:1fr}}
