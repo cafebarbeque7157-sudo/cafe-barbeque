@@ -7,7 +7,8 @@ const supabaseUrl=process.env.NEXT_PUBLIC_SUPABASE_URL||"";
 const supabaseKey=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
 const supabase=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey):null;
 export default function Home(){
- const [galleryItems,setGalleryItems]=useState<{id:string;name:string;image_url:string}[]>([]);\n const [logoUrl,setLogoUrl]=useState("");
+ const [galleryItems,setGalleryItems]=useState<{id:string;name:string;image_url:string}[]>([]);
+ const [logoUrl,setLogoUrl]=useState("");
  useEffect(()=>{let live=true;if(!supabase)return;Promise.all([supabase.from("products").select("id,name,image_url").eq("is_available",true).not("image_url","is",null).order("created_at",{ascending:false}).limit(8),supabase.from("site_settings").select("logo_path").eq("id",1).maybeSingle()]).then(([products,settings])=>{if(!live)return;setGalleryItems((products.data||[]) as {id:string;name:string;image_url:string}[]);const path=settings.data?.logo_path;if(path){const {data}=supabase.storage.from("cafe-assets").getPublicUrl(path);setLogoUrl(data.publicUrl)}});return()=>{live=false}},[]);
  return <main>
   <div className="announcement">CHARCOAL GRILLED • FRESHLY PREPARED • KUNDARA</div>
