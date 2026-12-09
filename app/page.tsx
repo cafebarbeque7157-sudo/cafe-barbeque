@@ -1,6 +1,14 @@
 "use client";
+"use client";
 import Link from "next/link";
+import {useEffect,useState} from "react";
+import {createClient} from "@supabase/supabase-js";
+const supabaseUrl=process.env.NEXT_PUBLIC_SUPABASE_URL||"";
+const supabaseKey=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
+const supabase=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey):null;
 export default function Home(){
+ const [galleryItems,setGalleryItems]=useState<{id:string;name:string;image_url:string}[]>([]);
+ useEffect(()=>{let live=true;if(!supabase)return;supabase.from("products").select("id,name,image_url").eq("is_available",true).not("image_url","is",null).order("created_at",{ascending:false}).limit(8).then(({data})=>{if(live)setGalleryItems((data||[]) as {id:string;name:string;image_url:string}[])});return()=>{live=false}},[]);
  return <main>
   <div className="announcement">CHARCOAL GRILLED • FRESHLY PREPARED • KUNDARA</div>
   <header className="nav wrap"><a className="brand" href="/"><span>CAFE <b>BARBEQUE</b><small>GRILL · EAT · ENJOY</small></span></a><nav><a href="/">Home</a><Link href="/menu">Menu</Link><a href="/menu#story">Our story</a><a href="/menu#visit">Visit us</a></nav><Link className="outline-btn" href="/menu">EXPLORE MENU ↗</Link></header>
