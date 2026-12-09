@@ -66,7 +66,7 @@ export default function Home() {
       const result=await response.json();
       const metres=result?.routes?.[0]?.distance;
       if(typeof metres!=="number"||!Number.isFinite(metres))throw new Error("No driving route found");
-      setDeliveryDistanceKm(Math.round((metres/1000)*100)/100);setDeliveryQuoteStatus("Road distance calculated.");
+      setDeliveryDistanceKm(Math.round((metres/1000)*100)/100);setDeliveryQuoteStatus("Road distance calculated. Partial kilometres beyond the free limit are rounded up for delivery pricing.");
     }catch(error){if(!controller.signal.aborted){setDeliveryDistanceKm(null);setDeliveryQuoteStatus("We could not calculate the road distance. Please retry your map pin or contact the restaurant.");}}})();
     return()=>controller.abort();
   },[locationLink,deliveryConfig.restaurant_latitude,deliveryConfig.restaurant_longitude]);
