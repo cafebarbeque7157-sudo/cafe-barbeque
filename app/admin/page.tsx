@@ -1,39 +1,34 @@
 "use client";
-import "./admin.css";
-
-import { useState } from "react";
+import { useEffect,useState } from "react";
 import { createClient } from "@supabase/supabase-js";
-
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-const supabase = url && key ? createClient(url, key) : null;
-
-export default function AdminPage() {
-  const [email,setEmail] = useState("");
-  const [password,setPassword] = useState("");
-  const [user,setUser] = useState<any>(null);
-  const [status,setStatus] = useState("");
-  const [busy,setBusy] = useState(false);
-
-  async function signIn(e:any) {
-    e.preventDefault(); setBusy(true); setStatus("");
-    if (!supabase) { setStatus("Add the Supabase URL and anon key to your Vercel environment variables first."); setBusy(false); return; }
-    const {data,error} = await supabase.auth.signInWithPassword({email,password});
-    if(error) setStatus(error.message); else {setUser(data.user);setStatus("Signed in successfully.");}
-    setBusy(false);
-  }
-  async function uploadLogo(e:any) {
-    const file=e.target.files?.[0]; if(!file || !supabase) return;
-    if(!file.type.startsWith("image/")) {setStatus("Please choose an image file.");return;}
-    if(file.size>3*1024*1024) {setStatus("Please choose a logo smaller than 3 MB.");return;}
-    setBusy(true);setStatus("Uploading logo…");
-    const {error}=await supabase.storage.from("cafe-assets").upload("public/brand-logo.png",file,{upsert:true,contentType:file.type});
-    setStatus(error ? error.message : "Logo uploaded. Refresh the public website to see the change.");
-    setBusy(false);
-  }
-  async function signOut(){await supabase?.auth.signOut();setUser(null);setStatus("Signed out.");}
-
-  return <main className="admin-shell"><div className="admin-top"><a href="/" className="admin-back">← PUBLIC WEBSITE</a><span>CAFE BARBEQUE / CONTROL ROOM</span></div><section className="admin-card"><p className="admin-kicker">PRIVATE MANAGEMENT</p><h1>Admin <em>dashboard.</em></h1><p className="admin-sub">Manage your restaurant identity and website assets.</p>
-  {!user ? <form onSubmit={signIn}><label>Email address</label><input className="admin-input" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="Admin email"/><label>Password</label><input className="admin-input" type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password"/><button className="admin-submit" disabled={busy}>{busy?"PLEASE WAIT":"SIGN IN SECURELY →"}</button></form> : <div className="admin-tools"><div className="admin-user">SIGNED IN AS <b>{user.email}</b></div><h2>Restaurant logo</h2><p>Upload your official CAFE BARBEQUE logo. It replaces the current website logo.</p><label className="upload-box">＋ CHOOSE LOGO IMAGE<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadLogo} hidden/></label><small>PNG, JPG, WEBP or SVG · Maximum 3 MB</small><button className="admin-logout" onClick={signOut}>SIGN OUT</button></div>}
-  {status && <p className="admin-status">{status}</p>}<p className="admin-foot">This management page is not linked from the customer website.</p></section></main>;
+import "./admin.css";
+type Product={id:string;name:string;description:string|null;category:string;price:number;image_url:string|null;is_available:boolean};
+const url=process.env.NEXT_PUBLIC_SUPABASE_URL||"",key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
+const supabase=url&&key?createClient(url,key):null;
+const blank={name:"",description:"",category:"Al Faham & Shawai",price:"",image_url:"",is_available:true};
+export default function AdminPage(){
+ const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [user,setUser]=useState<any>(null);const [allowed,setAllowed]=useState(false);const [status,setStatus]=useState("");const [busy,setBusy]=useState(false);const [products,setProducts]=useState<Product[]>([]);const [form,setForm]=useState(blank);const [editing,setEditing]=useState<string|null>(null);const [logo,setLogo]=useState<File|null>(null);
+ async function loadProducts(){if(!supabase)return;const {data,error}=await supabase.from("products").select("*").order("created_at",{ascending:false});if(error)setStatus(error.message);else setProducts((data||[]) as Product[]);}
+ async function checkUser(u:any){setUser(u);if(!u||!supabase){setAllowed(false);return;}const {data,error}=await supabase.from("profiles").select("role").eq("id",u.id).single();if(error||data?.role!=="admin"){setAllowed(false);setStatus("This account is signed in but is not an authorised admin. Ask the project owner to assign the admin role in Supabase.");return;}setAllowed(true);setStatus("");await loadProducts();}
+ useEffect(()=>{if(!supabase){setStatus("Supabase environment variables are missing.");return;}supabase.auth.getSession().then(({data})=>checkUser(data.session?.user||null));const {data}=supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>checkUser(session?.user||null),0)});return()=>data.subscription.unsubscribe()},[]);
+ async function signIn(e:any){e.preventDefault();if(!supabase)return;setBusy(true);setStatus("");const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)setStatus(error.message);else await checkUser(data.user);setBusy(false);}
+ async function saveProduct(e:any){e.preventDefault();if(!supabase||!allowed)return;setBusy(true);setStatus("Saving menu item…");let image_url=form.image_url;
+ const file=(document.getElementById("product-image") as HTMLInputElement|null)?.files?.[0];
+ if(file){if(!file.type.startsWith("image/")||file.size>5*1024*1024){setStatus("Choose an image smaller than 5 MB.");setBusy(false);return;}const ext=file.name.split(".").pop()?.toLowerCase()||"jpg";const path=`menu/${crypto.randomUUID()}.${ext}`;const {error:upErr}=await supabase.storage.from("cafe-assets").upload(path,file,{upsert:false,contentType:file.type});if(upErr){setStatus(upErr.message);setBusy(false);return;}image_url=supabase.storage.from("cafe-assets").getPublicUrl(path).data.publicUrl;}
+ const payload={name:form.name.trim(),description:form.description.trim()||null,category:form.category.trim(),price:Number(form.price),image_url:image_url||null,is_available:form.is_available};
+ const result=editing?await supabase.from("products").update(payload).eq("id",editing):await supabase.from("products").insert(payload);
+ if(result.error)setStatus(result.error.message);else{setStatus("Menu item saved.");setForm(blank);setEditing(null);const input=document.getElementById("product-image") as HTMLInputElement|null;if(input)input.value="";await loadProducts();}setBusy(false);}
+ function editProduct(p:Product){setEditing(p.id);setForm({name:p.name,description:p.description||"",category:p.category,price:String(p.price),image_url:p.image_url||"",is_available:p.is_available});window.scrollTo({top:0,behavior:"smooth"});}
+ async function deleteProduct(id:string){if(!supabase||!allowed||!confirm("Delete this menu item?"))return;const {error}=await supabase.from("products").delete().eq("id",id);setStatus(error?error.message:"Menu item deleted.");if(!error)await loadProducts();}
+ async function toggleAvailability(p:Product){if(!supabase)return;const {error}=await supabase.from("products").update({is_available:!p.is_available}).eq("id",p.id);if(error)setStatus(error.message);else await loadProducts();}
+ async function uploadLogo(){if(!supabase||!allowed||!logo)return;if(!logo.type.startsWith("image/")||logo.size>3*1024*1024){setStatus("Choose a logo image smaller than 3 MB.");return;}setBusy(true);const ext=logo.name.split(".").pop()?.toLowerCase()||"png";const path=`brand/logo-${Date.now()}.${ext}`;const {error:upErr}=await supabase.storage.from("cafe-assets").upload(path,logo,{upsert:true,contentType:logo.type});if(upErr){setStatus(upErr.message);setBusy(false);return;}const {error}=await supabase.from("site_settings").update({logo_path:path,updated_at:new Date().toISOString()}).eq("id",1);setStatus(error?error.message:"Restaurant logo updated successfully.");setLogo(null);setBusy(false);}
+ async function signOut(){await supabase?.auth.signOut();setUser(null);setAllowed(false);}
+ return <main className="admin-shell"><div className="admin-top"><a href="/">← PUBLIC WEBSITE</a><span>CAFE BARBEQUE / CONTROL ROOM</span></div><section className="admin-card"><p className="admin-kicker">PRIVATE MANAGEMENT</p><h1>Admin <em>dashboard.</em></h1><p className="admin-sub">Manage your restaurant menu, images and identity.</p>
+ {!user?<form onSubmit={signIn}><label>Email address</label><input className="admin-input" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="Admin email"/><label>Password</label><input className="admin-input" type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password"/><button className="admin-submit" disabled={busy}>{busy?"PLEASE WAIT":"SIGN IN SECURELY →"}</button></form>:!allowed?<div><p className="admin-status">Signed in as {user.email}, but admin access has not been assigned to this account.</p><button className="admin-logout" onClick={signOut}>SIGN OUT</button></div>:<div className="admin-tools">
+ <div className="admin-user">SIGNED IN AS <b>{user.email}</b></div>
+ <section className="admin-section"><h2>Restaurant logo</h2><p>Upload your existing official logo. It will appear in the customer website header.</p><input className="admin-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e=>setLogo(e.target.files?.[0]||null)}/><button className="admin-action" disabled={!logo||busy} onClick={uploadLogo}>UPLOAD LOGO</button></section>
+ <section className="admin-section"><h2>{editing?"Edit menu item":"Add menu item"}</h2><form onSubmit={saveProduct}><label>Food name</label><input className="admin-input" required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="e.g. Pepper Al Faham"/><label>Category</label><input className="admin-input" required value={form.category} onChange={e=>setForm({...form,category:e.target.value})} placeholder="e.g. Al Faham & Shawai"/><label>Description</label><textarea className="admin-input" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Short food description"/><label>Price (₹)</label><input className="admin-input" required type="number" min="0" step="1" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="Price in rupees"/><label>Food photograph</label><input className="admin-input" id="product-image" type="file" accept="image/png,image/jpeg,image/webp"/><label className="admin-check"><input type="checkbox" checked={form.is_available} onChange={e=>setForm({...form,is_available:e.target.checked})}/> Available to customers</label><button className="admin-action" disabled={busy}>{busy?"SAVING…":editing?"UPDATE MENU ITEM":"ADD MENU ITEM"}</button>{editing&&<button type="button" className="admin-cancel" onClick={()=>{setEditing(null);setForm(blank)}}>CANCEL EDIT</button>}</form></section>
+ <section className="admin-section"><div className="admin-list-head"><h2>Menu items ({products.length})</h2><button className="admin-refresh" onClick={loadProducts}>REFRESH</button></div>{products.length===0?<p>No menu items yet. Add the restaurant's actual menu and prices above.</p>:products.map(p=><div className="admin-product" key={p.id}><div><b>{p.name}</b><small>{p.category} · ₹{Number(p.price).toFixed(0)} · {p.is_available?"Available":"Hidden"}</small></div><div className="admin-product-actions"><button onClick={()=>editProduct(p)}>EDIT</button><button onClick={()=>toggleAvailability(p)}>{p.is_available?"HIDE":"SHOW"}</button><button onClick={()=>deleteProduct(p.id)}>DELETE</button></div></div>)}</section>
+ <button className="admin-logout" onClick={signOut}>SIGN OUT</button></div>}
+ {status&&<p className="admin-status">{status}</p>}<p className="admin-foot">Admin access requires a Supabase account with the admin role. This page is not linked from the public website.</p></section></main>;
 }
