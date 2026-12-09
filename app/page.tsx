@@ -1,28 +1,68 @@
-'use client';
-import {useEffect,useMemo,useState} from 'react';
-import {createClient} from '@supabase/supabase-js';
-type Product={id:string;name:string;description:string|null;category:string;price:number;image_url:string|null;is_available:boolean};
-type CartItem={product:Product;qty:number};
-const url=process.env.NEXT_PUBLIC_SUPABASE_URL||'',key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'';
-const supabase=url&&key?createClient(url,key):null;
-export default function Home(){
-const [items,setItems]=useState<Product[]>([]),[cart,setCart]=useState<CartItem[]>([]),[category,setCategory]=useState('All'),[search,setSearch]=useState(''),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false),[user,setUser]=useState<any>(null),[admin,setAdmin]=useState(false),[login,setLogin]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[phone,setPhone]=useState(''),[address,setAddress]=useState(''),[pay,setPay]=useState('cod');
-const [form,setForm]=useState({name:'',description:'',category:'Grills',price:'',image_url:''}),[editing,setEditing]=useState<string|null>(null);
-async function load(){if(!supabase){setMsg('Supabase configuration is missing.');return;}const {data,error}=await supabase.from('products').select('*').order('category').order('name');if(error)setMsg(error.message);else setItems((data||[]) as Product[]);}
-useEffect(()=>{load();if(!supabase)return;supabase.auth.getUser().then(async({data})=>{setUser(data.user);if(data.user){const {data:p}=await supabase.from('profiles').select('role').eq('id',data.user.id).maybeSingle();setAdmin(p?.role==='admin');}});const {data:sub}=supabase.auth.onAuthStateChange(async(_e,s)=>{setUser(s?.user||null);if(s?.user){const {data:p}=await supabase!.from('profiles').select('role').eq('id',s.user.id).maybeSingle();setAdmin(p?.role==='admin');}else setAdmin(false);});return()=>sub.subscription.unsubscribe();},[]);
-const cats=['All',...Array.from(new Set(items.map(p=>p.category)))],shown=items.filter(p=>p.is_available&&(category==='All'||p.category===category)&&p.name.toLowerCase().includes(search.toLowerCase())),total=useMemo(()=>cart.reduce((s,x)=>s+x.product.price*x.qty,0),[cart]);
-function add(p:Product){setCart(a=>{const f=a.find(x=>x.product.id===p.id);return f?a.map(x=>x.product.id===p.id?{...x,qty:x.qty+1}:x):[...a,{product:p,qty:1}]});}
-async function auth(signup:boolean){if(!supabase)return;setBusy(true);const r=signup?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});setBusy(false);setMsg(r.error?.message||(signup?'Check email to confirm your account.':'Welcome back!'));if(!r.error)setLogin(false);}
-async function resendConfirmation(){if(!supabase||!email.trim()){setMsg('Enter your admin email first.');return;}setBusy(true);const r=await supabase.auth.resend({type:'signup',email:email.trim()});setBusy(false);setMsg(r.error?.message||'Confirmation email sent. Check your Gmail inbox and Spam folder.');}
-function checkout(){if(!cart.length){setMsg('Your cart is empty.');return;}const missing=!name.trim()?'customer-name':!/^\+?[0-9\s-]{8,15}$/.test(phone.trim())?'customer-phone':!address.trim()?'customer-address':'';if(missing){setMsg(missing==='customer-name'?'Please enter your name.':missing==='customer-phone'?'Please enter a valid phone number (8–15 digits).':'Please enter your full delivery address.');document.getElementById(missing)?.scrollIntoView({behavior:'smooth',block:'center'});window.setTimeout(()=>document.getElementById(missing)?.focus(),350);return;}const lines=cart.map(x=>`• ${x.product.name} × ${x.qty} = ₹${x.product.price*x.qty}`).join('\\n');const message=[ 'NEW ORDER - CAFE BARBEQUE', '', 'Items:', lines, '', `Total: ₹${total}`, `Payment: ${pay==='cod'?'Cash on delivery':'Online payment (confirm with restaurant)'}`, '', 'Customer details:', `Name: ${name.trim()}`, `Phone: ${phone.trim()}`, `Delivery address: ${address.trim()}` ].join('\\n');const whatsappUrl='https://wa.me/918590977157?text='+encodeURIComponent(message);window.open(whatsappUrl,'_blank','noopener,noreferrer');setMsg('Your order is ready in WhatsApp. Please press Send to confirm it with CAFE BARBEQUE.');}
-async function save(){if(!supabase)return;setBusy(true);const payload={...form,price:Number(form.price)};const r=editing?await supabase.from('products').update(payload).eq('id',editing):await supabase.from('products').insert({...payload,is_available:true});setBusy(false);setMsg(r.error?.message||'Menu saved');if(!r.error){setForm({name:'',description:'',category:'Grills',price:'',image_url:''});setEditing(null);load();}}
-async function del(id:string){if(!supabase||!confirm('Delete this dish?'))return;const r=await supabase.from('products').delete().eq('id',id);setMsg(r.error?.message||'Deleted');load();}
-async function toggleAvailability(p:Product){if(!supabase)return;const r=await supabase.from('products').update({is_available:!p.is_available}).eq('id',p.id);setMsg(r.error?.message||(p.is_available?'Marked unavailable':'Marked available'));if(!r.error)load();}
-return <main className="wrap"><header className="row" style={{justifyContent:'space-between'}}><div><div className="tag">FRESH • HOT • DELICIOUS</div><b>CAFE BARBEQUE</b></div><button className="btn2" onClick={()=>user?supabase?.auth.signOut():setLogin(!login)}>{user?'Sign out':'Admin Login'}</button></header>
-<section className="hero"><div className="tag">KUNDARA • KERALA</div><h1>Good food. Great mood.</h1><p>Grills, shawarma, broasted chicken and more — order your favourites online.</p><p className="small">Kollam–Thirumangalam Rd, Elampallor, Kundara, Kerala 691501 · 085909 77157</p></section>
-{msg&&<div className="notice">{msg} <button onClick={()=>setMsg('')} style={{float:'right'}}>×</button></div>}
-{login&&<section className="panel section"><h2>Admin access</h2><input className="field" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)}/><input className="field" type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)}/><div className="row"><button className="btn" disabled={busy} onClick={()=>auth(false)}>Login</button><button className="btn2" disabled={busy} onClick={()=>auth(true)}>Create account</button></div><button className="btn2" disabled={busy} onClick={resendConfirmation}>Resend confirmation email</button></section>}
-<section className="section"><div className="row" style={{justifyContent:'space-between'}}><h2>Our menu</h2><input className="field" style={{maxWidth:250}} placeholder="Search dishes" value={search} onChange={e=>setSearch(e.target.value)}/></div><div className="tabs">{cats.map(c=><button className={category===c?'btn':'btn2'} key={c} onClick={()=>setCategory(c)}>{c}</button>)}</div><div className="grid">{shown.map(p=><article className="item" key={p.id}>{p.image_url&&<img src={p.image_url} alt={p.name} style={{width:'100%',height:145,objectFit:'cover',borderRadius:10}}/>}<div className="muted small">{p.category}</div><h3>{p.name}</h3><p className="muted small">{p.description}</p><div className="row" style={{justifyContent:'space-between'}}><span className="price">₹{p.price}</span><button className="btn" onClick={()=>add(p)}>Add +</button></div></article>)}</div>{!shown.length&&<p className="muted">No available dishes found.</p>}</section>
-{cart.length>0&&<section className="panel section"><h2>Your cart</h2>{cart.map(x=><div className="row" key={x.product.id} style={{justifyContent:'space-between',padding:7}}><span>{x.product.name} · ₹{x.product.price}</span><div className="row"><button className="btn2" onClick={()=>setCart(a=>a.map(y=>y.product.id===x.product.id?{...y,qty:y.qty-1}:y).filter(y=>y.qty>0))}>−</button>{x.qty}<button className="btn2" onClick={()=>setCart(a=>a.map(y=>y.product.id===x.product.id?{...y,qty:y.qty+1}:y))}>+</button></div></div>)}<h3>Total: ₹{total}</h3><h3>Delivery details</h3><input id="customer-name" className="field" placeholder="Your name" value={name} onChange={e=>setName(e.target.value)}/><input id="customer-phone" className="field" placeholder="Phone number (e.g. 8590977157)" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)}/><textarea id="customer-address" className="field" placeholder="Full delivery address" value={address} onChange={e=>setAddress(e.target.value)}/><select className="field" value={pay} onChange={e=>setPay(e.target.value)}><option value="cod">Cash on delivery</option><option value="razorpay">Online payment</option></select><button className="btn" disabled={busy} onClick={checkout}>{busy?'Please wait':'Order on WhatsApp · ₹'+total}</button></section>}
-{admin&&<section className="panel section"><h2>Admin · Edit menu</h2><div className="grid"><input className="field" placeholder="Dish name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/><input className="field" placeholder="Category" value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/><input className="field" placeholder="Price ₹" type="number" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/><input className="field" placeholder="Image URL" value={form.image_url} onChange={e=>setForm({...form,image_url:e.target.value})}/><input className="field" placeholder="Description" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></div><button className="btn" disabled={busy||!form.name||!form.price} onClick={save}>{editing?'Save changes':'Add dish'}</button><div className="section">{items.map(p=><div className="row" key={p.id} style={{justifyContent:'space-between',padding:8}}>{p.name} · ₹{p.price} <span className="muted small">{p.is_available?'Available':'Unavailable'}</span><span><button className="btn2" onClick={()=>toggleAvailability(p)}>{p.is_available?'Hide':'Show'}</button> <button className="btn2" onClick={()=>{setEditing(p.id);setForm({name:p.name,description:p.description||'',category:p.category,price:String(p.price),image_url:p.image_url||''})}}>Edit</button> <button className="btn2" onClick={()=>del(p.id)}>Delete</button></span></div>)}</div></section>}
-<footer className="section muted small">© {new Date().getFullYear()} CAFE BARBEQUE · Kundara, Kerala · WhatsApp: 085909 77157</footer></main>}
+"use client";
+
+import { useMemo, useState } from "react";
+
+const dishes = [
+  { id: 1, name: "Pepper Al Faham", category: "Al Faham & Shawai", description: "Smoky charcoal-grilled chicken with bold pepper flavour.", price: 280, tag: "HOUSE SPECIAL", image: "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=85" },
+  { id: 2, name: "Peri Peri Al Faham", category: "Al Faham & Shawai", description: "A fiery peri peri finish, grilled to perfection.", price: 290, tag: "SPICY FAVOURITE", image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=900&q=85" },
+  { id: 3, name: "Chicken Shawarma", category: "Shawarma & Rolls", description: "Tender spiced chicken wrapped with fresh accompaniments.", price: 120, tag: "POPULAR", image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=85" },
+  { id: 4, name: "Broasted Chicken", category: "Fried Chicken", description: "Golden, crunchy chicken with a juicy centre.", price: 240, tag: "CRISPY CLASSIC", image: "https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=900&q=85" },
+  { id: 5, name: "Chicken Biryani", category: "Mains", description: "Fragrant rice layered with aromatic chicken masala.", price: 180, tag: "COMFORT FOOD", image: "https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=900&q=85" },
+  { id: 6, name: "BBQ Chicken Wrap", category: "Shawarma & Rolls", description: "A satisfying wrap with smoky BBQ flavour.", price: 150, tag: "QUICK BITE", image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=85" },
+];
+
+const categories = ["All", "Al Faham & Shawai", "Fried Chicken", "Shawarma & Rolls", "Mains"];
+
+export default function Home() {
+  const [category, setCategory] = useState("All");
+  const [cart, setCart] = useState<Record<number, number>>({});
+  const [customer, setCustomer] = useState({ name: "", phone: "", address: "" });
+  const [cartOpen, setCartOpen] = useState(false);
+  const items = useMemo(() => dishes.filter(d => category === "All" || d.category === category), [category]);
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  const total = dishes.reduce((sum, d) => sum + d.price * (cart[d.id] || 0), 0);
+  const order = () => {
+    if (!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !count) return;
+    const orderNo = "CB" + Date.now().toString().slice(-7);
+    const lines = dishes.filter(d => cart[d.id]).map(d => `• ${d.name} x ${cart[d.id]} = ₹${d.price * cart[d.id]}`);
+    const msg = encodeURIComponent(`CAFE BARBEQUE — NEW ORDER\nOrder: ${orderNo}\n\n${lines.join("\n")}\n\nTotal: ₹${total}\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nAddress: ${customer.address}`);
+    window.open(`https://wa.me/918590977157?text=${msg}`, "_blank");
+  };
+
+  return <main>
+    <div className="announcement">CHARCOAL GRILLED • FRESHLY PREPARED • KUNDARA</div>
+    <header className="nav wrap">
+      <a className="brand" href="#"><img src="/api/brand-logo" onError={e => (e.currentTarget.style.display = "none")} alt="Cafe Barbeque logo"/><span>CAFE <b>BARBEQUE</b><small>GRILL · EAT · ENJOY</small></span></a>
+      <nav><a href="#home">Home</a><a href="#menu">Menu</a><a href="#story">Our story</a><a href="#visit">Visit us</a></nav>
+      <button className="outline-btn" onClick={() => setCartOpen(true)}>Your order <span className="count">{count}</span></button>
+    </header>
+
+    <section className="hero" id="home">
+      <div className="hero-image"/>
+      <div className="hero-content wrap">
+        <p className="eyebrow">THE ART OF THE FLAME</p>
+        <h1>FIRE-KISSED.<br/><em>FLAVOUR-LED.</em></h1>
+        <p className="hero-copy">Arabic-style grills, irresistible bites and good times. Made fresh for the people of Kundara.</p>
+        <div className="hero-actions"><a className="gold-btn" href="#menu">EXPLORE THE MENU <span>↗</span></a><a className="text-link" href="https://wa.me/918590977157">ORDER ON WHATSAPP ↗</a></div>
+        <div className="hero-note"><span>★ 4.3 / 5</span><i/> 370+ guest reviews <i/> Kundara, Kerala</div>
+      </div>
+      <div className="hero-stamp">GOOD FOOD<br/><b>GOOD MOOD</b><span>✦ EST. KUNDARA ✦</span></div>
+    </section>
+
+    <section className="ticker"><span>AL FAHAM</span> ✦ <span>SHAWAI</span> ✦ <span>SHAWARMA</span> ✦ <span>BROASTED CHICKEN</span> ✦ <span>BURGERS & MORE</span></section>
+
+    <section className="menu-section wrap" id="menu">
+      <div className="section-top"><div><p className="eyebrow">MADE FOR THE MOMENT</p><h2>The <em>menu.</em></h2><p className="muted">Big flavour. Fresh preparation. Something for every craving.</p></div><button className="outline-btn" onClick={() => setCartOpen(true)}>VIEW CART ({count})</button></div>
+      <div className="filters">{categories.map(c => <button key={c} className={category === c ? "filter active" : "filter"} onClick={() => setCategory(c)}>{c}</button>)}</div>
+      <div className="dish-grid">{items.map(d => <article className="dish-card" key={d.id}><div className="dish-photo"><img src={d.image} alt={d.name}/><span>{d.tag}</span></div><div className="dish-info"><p className="dish-category">{d.category}</p><h3>{d.name}</h3><p className="dish-desc">{d.description}</p><div className="dish-bottom"><b>₹{d.price}</b><button className="add-btn" onClick={() => setCart(v => ({...v, [d.id]: (v[d.id] || 0) + 1}))}>＋ ADD</button></div></div></article>)}</div>
+    </section>
+
+    <section className="story" id="story"><div className="story-photo"/><div className="story-copy"><p className="eyebrow">A LITTLE FIRE. A LOT OF FLAVOUR.</p><h2>Good food brings<br/><em>everyone together.</em></h2><p>From smoky Arabic-style grills to crispy favourites, CAFE BARBEQUE is your neighbourhood spot for generous portions, friendly service and memorable meals.</p><a className="text-link" href="#visit">COME FIND US ↗</a></div></section>
+
+    <section className="visit wrap" id="visit"><p className="eyebrow">YOUR TABLE IS WAITING</p><h2>Meet us in <em>Kundara.</em></h2><div className="visit-grid"><div><span className="visit-label">FIND US</span><p>Kollam – Thirumangalam Road,<br/>Elampallor, Kundara, Kerala 691501</p></div><div><span className="visit-label">CALL / WHATSAPP</span><p>+91 85909 77157</p></div><div><span className="visit-label">OPENING HOURS</span><p>Daily · From 4:00 PM<br/><small>Hours may vary on holidays.</small></p></div></div><a className="gold-btn" href="https://www.google.com/maps/search/?api=1&query=CAFE+BARBEQUE+Kundara">GET DIRECTIONS ↗</a></section>
+
+    <footer><div className="wrap footer-inner"><div className="brand footer-brand"><span>CAFE <b>BARBEQUE</b><small>GRILL · EAT · ENJOY</small></span></div><p>Good food. Good mood. Always.</p><small>© {new Date().getFullYear()} CAFE BARBEQUE · KUNDARA, KERALA</small></div></footer>
+
+    {cartOpen && <div className="overlay" onClick={() => setCartOpen(false)}><section className="cart-panel" onClick={e => e.stopPropagation()}><div className="cart-head"><div><p className="eyebrow">YOUR SELECTION</p><h2>Your <em>order.</em></h2></div><button className="close-btn" onClick={() => setCartOpen(false)}>×</button></div>{dishes.filter(d => cart[d.id]).map(d => <div className="cart-line" key={d.id}><div><b>{d.name}</b><small>₹{d.price} each</small></div><div className="qty"><button onClick={() => setCart(v => ({...v, [d.id]: Math.max(0, (v[d.id] || 0) - 1)}))}>−</button>{cart[d.id]}<button onClick={() => setCart(v => ({...v, [d.id]: (v[d.id] || 0) + 1}))}>＋</button></div><b>₹{d.price * cart[d.id]}</b></div>)}{!count && <p className="muted">Your cart is waiting for something delicious.</p>}<div className="cart-total"><span>Subtotal</span><b>₹{total}</b></div><p className="eyebrow">DELIVERY DETAILS</p><input placeholder="Your name" value={customer.name} onChange={e => setCustomer({...customer, name:e.target.value})}/><input placeholder="Phone number" value={customer.phone} onChange={e => setCustomer({...customer, phone:e.target.value})}/><textarea placeholder="Delivery address" value={customer.address} onChange={e => setCustomer({...customer, address:e.target.value})}/><button className="gold-btn full" disabled={!count || !customer.name || !customer.phone || !customer.address} onClick={order}>SEND ORDER ON WHATSAPP ↗</button><small className="muted">Your order will open in WhatsApp for confirmation by the restaurant.</small></section></div>}
+  </main>;
+}
