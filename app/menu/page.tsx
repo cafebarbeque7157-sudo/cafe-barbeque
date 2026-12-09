@@ -34,7 +34,10 @@ export default function Home() {
   const [locationLink,setLocationLink]=useState("");
   const [locationStatus,setLocationStatus]=useState("");
   const [locationAccuracy,setLocationAccuracy]=useState<number|null>(null);
-  const [copyStatus,setCopyStatus]=useState("");\n  const [deliveryConfig,setDeliveryConfig]=useState<DeliveryConfig>({free_delivery_km:4,extra_km_fee:10,restaurant_latitude:null,restaurant_longitude:null,delivery_minutes_per_km:4,delivery_eta_buffer_minutes:10});\n  const [deliveryDistanceKm,setDeliveryDistanceKm]=useState<number|null>(null);\n  const [deliveryQuoteStatus,setDeliveryQuoteStatus]=useState("");
+  const [copyStatus,setCopyStatus]=useState("");
+  const [deliveryConfig,setDeliveryConfig]=useState<DeliveryConfig>({free_delivery_km:4,extra_km_fee:10,restaurant_latitude:null,restaurant_longitude:null,delivery_minutes_per_km:4,delivery_eta_buffer_minutes:10});
+  const [deliveryDistanceKm,setDeliveryDistanceKm]=useState<number|null>(null);
+  const [deliveryQuoteStatus,setDeliveryQuoteStatus]=useState("");
   useEffect(()=>{let live=true;(async()=>{
     if(!supabase){setLoadError("Menu is temporarily unavailable.");setLoading(false);return;}
     const [{data,error},{data:settings}]=await Promise.all([
