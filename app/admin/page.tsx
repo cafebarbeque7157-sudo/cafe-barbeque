@@ -1,4 +1,5 @@
 "use client";
+import "./admin.css";
 
 import { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
