@@ -6,7 +6,7 @@ main{padding-bottom:82px}.sticky-cart{position:fixed;left:0;right:0;bottom:0;z-i
 @keyframes cartBackdropIn{from{opacity:0}to{opacity:1}}
 @keyframes cartPanelIn{from{transform:translateX(42px);opacity:.72}to{transform:translateX(0);opacity:1}}
 @keyframes cartLineIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.overlay{animation:cartBackdropIn .22s ease-out both}
+.overlay{z-index:30;animation:cartBackdropIn .22s ease-out both}
 .cart-panel{animation:cartPanelIn .32s cubic-bezier(.2,.75,.25,1) both}
 .cart-line{animation:cartLineIn .28s ease-out both}
 .add-btn{transition:background .18s ease,color .18s ease,transform .18s ease,border-color .18s ease}
