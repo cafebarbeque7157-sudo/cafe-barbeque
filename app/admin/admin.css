@@ -4,3 +4,15 @@
 .admin-tabs button.active{background:#e9c46a;color:#17120a;border-color:#e9c46a}
 .admin-section[hidden]{display:none!important}
 @media(max-width:420px){.admin-tabs{gap:6px}.admin-tabs button{padding:12px 5px;font-size:9px;letter-spacing:1px}}
+
+
+/* Delivery settings and updated premium accent */
+.admin-tabs button.active{background:#d58a5b;color:#17110d;border-color:#d58a5b}
+.admin-tabs button{border-color:#704a35;color:#cdb8a5}
+.admin-section{border-color:#3b3028}
+.admin-action,.admin-submit{background:#d58a5b;color:#17110d}
+.admin-refresh,.admin-cancel,.admin-product-actions button{border-color:#704a35;color:#e6a36f}
+.admin-kicker,.admin-user b{color:#e6a36f}
+.admin-card{border-color:#704a35;background:#141a19}
+.admin-shell{background:radial-gradient(ellipse at 80% 10%,#33231b 0,transparent 35%),#0b1010}
+.admin-input{background:#1b2522;border-color:#514238}
