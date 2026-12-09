@@ -23,3 +23,13 @@
 .admin-tabs{width:100%;max-width:100%;min-width:0;box-sizing:border-box;justify-content:flex-start;overscroll-behavior-x:contain}
 .admin-tabs button{flex-shrink:0}
 @media(max-width:600px){.admin-card{padding:24px 18px}.admin-dashboard-label{font-size:9px;letter-spacing:1.8px}.admin-tabs{margin-top:14px;padding-bottom:10px}.admin-tabs button{padding:11px 10px;font-size:9px}}
+
+.gallery-admin-item{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gallery-admin-copy{flex:1 1 140px;min-width:0}
+.gallery-admin-copy b{display:block}
+.gallery-admin-copy small{display:block;opacity:.75;margin-top:5px}
+.gallery-admin-item .admin-product-actions{display:flex;flex-wrap:wrap;gap:6px}
+.gallery-admin-item .admin-product-actions button{padding:9px 11px}
+.admin-tabs{overflow-x:auto;white-space:nowrap;max-width:100%;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.admin-tabs button{flex-shrink:0}
+@media(max-width:520px){.gallery-admin-item{align-items:flex-start}.gallery-admin-item img{width:88px!important;height:76px!important}.gallery-admin-item .admin-product-actions{width:100%}}
