@@ -44,3 +44,61 @@ body{background:#0b1010;color:#f6efe5}
 .gallery-tile span{position:absolute;z-index:1;left:16px;right:12px;bottom:14px;color:#fff4e7;font:500 18px 'Playfair Display',serif}
 .gallery-tile:hover img{transform:scale(1.06);filter:saturate(1.08)}
 @media(max-width:760px){.gallery-section{padding:60px 0}.gallery-heading{align-items:flex-start;flex-direction:column}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:145px;gap:9px}.gallery-tile:first-child{grid-column:span 2;grid-row:span 2}.gallery-tile span{font-size:15px;left:11px;bottom:11px}}
+
+/* CAFE BARBEQUE warm premium cream, terracotta and sage identity */
+:root{--black:#f5eee3;--panel:#fffaf2;--gold:#b96543;--gold2:#d17b55;--red:#8f4938;--cream:#382d25;--muted:#756b60}
+html,body{background:#f5eee3;color:#382d25}
+body{background:radial-gradient(ellipse at 8% 5%,rgba(226,177,133,.42),transparent 34%),radial-gradient(ellipse at 92% 30%,rgba(153,177,145,.3),transparent 35%),linear-gradient(135deg,#fbf4e9 0%,#f0e5d4 48%,#e5eadf 100%);background-attachment:fixed}
+.announcement{background:linear-gradient(90deg,#a9563d,#cf8059,#9b694d);color:#fff8ed}
+.nav{background:rgba(255,250,242,.72);border-bottom:1px solid rgba(139,91,63,.16);backdrop-filter:blur(12px)}
+.brand{color:#46342a}.brand b{color:#b65f43}.brand small{color:#7b7569}
+.site-logo{width:62px;height:62px;object-fit:contain;display:block}
+.outline-btn{border-color:#b86b4d;color:#75432f;background:rgba(255,250,242,.65)}
+.nav nav{color:#594b40}
+.nav nav a:hover,.text-link:hover{color:#a9563d}
+.hero{background:#3c3028}
+.hero-image{background:linear-gradient(90deg,rgba(36,27,22,.88) 0%,rgba(45,32,24,.76) 32%,rgba(45,32,24,.2) 75%,rgba(45,32,24,.08)),linear-gradient(0deg,rgba(38,29,22,.58),transparent 32%),url('https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=2000&q=90') center/cover}
+.hero h1{color:#fff8ed}.hero-copy{color:#f0e2d3}.hero-note{color:#f1e5d8}
+.hero h1 em,h2 em{color:#f0b17e}
+.gold-btn{background:linear-gradient(110deg,#b75e42,#dc9569);color:#fffaf3;box-shadow:0 8px 22px rgba(126,68,44,.18)}
+.gold-btn:hover{background:linear-gradient(110deg,#a64e36,#d8875c)}
+.text-link,.eyebrow,.hero-note span{color:#a85c42}
+.hero .eyebrow,.hero .hero-note span{color:#f4bd8c}
+.hero-stamp{border-color:#f0b17e;color:#ffe0b8}
+.ticker{background:rgba(255,250,242,.7);border-color:#d8c7b4;color:#a85c42}
+.menu-section{background:transparent}
+.section-top h2,.visit h2,.story h2{color:#43342b}
+.muted,.dish-desc{color:#796f64}
+.filter{background:#fffaf2;color:#6a5748;border-color:#d9c7b3}
+.filter.active{background:#b96543;color:#fffaf2;border-color:#b96543}
+.dish-card{background:rgba(255,250,242,.92);border-color:#e0d1c0;box-shadow:0 12px 30px rgba(86,60,39,.07)}
+.dish-card:hover{border-color:#bd7655}
+.dish-photo span{background:rgba(61,43,32,.9);color:#ffe0b8}
+.dish-info h3{color:#49372b}
+.dish-bottom b{color:#a9563d}
+.add-btn{border-color:#b86b4d;color:#a9563d}
+.add-btn:hover{background:#b96543;color:#fffaf2}
+.story{background:linear-gradient(120deg,#e8eddf,#f8eee0);border:1px solid #d8ddcf}
+.story-copy>p:not(.eyebrow){color:#70665b}
+.visit{background:linear-gradient(135deg,rgba(255,250,242,.55),rgba(226,235,220,.62));border-radius:18px}
+.visit-grid>div{border-color:#c6b7a4}
+.visit-grid p{color:#584a3e}
+.visit-grid small{color:#817568}
+.visit-label{color:#a9563d}
+footer{background:linear-gradient(110deg,#e9e2d4,#dfe8da);border-top:1px solid #d2c3b0}
+.footer-inner>p{color:#a9563d}
+.footer-inner>small{color:#786e62}
+.cart-panel{background:linear-gradient(160deg,#fffaf2,#e9eee4);color:#43342b;border-left-color:#d2b9a2}
+.cart-head h2{color:#43342b}.close-btn{color:#43342b}
+.cart-line{border-color:#d9caba}.cart-line small{color:#766c61}
+.qty button{background:#efe2d3;color:#9f533a}
+.cart-total b{color:#a9563d}
+.cart-panel input,.cart-panel textarea{background:#fffdf8;border-color:#d5c4b2;color:#3d3028}
+.sticky-cart{background:rgba(250,245,235,.97);border-top-color:#c98a69;box-shadow:0 -8px 28px rgba(80,57,39,.12)}
+.sticky-cart-summary b{color:#44352b}.sticky-cart-summary span{color:#a9563d}
+.gallery-section{background:linear-gradient(135deg,rgba(255,250,242,.68),rgba(226,235,220,.7));border:1px solid rgba(173,137,105,.2);border-radius:22px;padding:72px clamp(18px,4vw,48px) 78px;margin-top:32px;margin-bottom:36px}
+.gallery-heading h2{color:#43342b}.gallery-heading p:not(.eyebrow){color:#756b60}
+.gallery-tile{border-color:#d6c5b2;border-radius:12px;box-shadow:0 10px 24px rgba(71,48,31,.12)}
+.gallery-tile:after{background:linear-gradient(transparent,rgba(44,31,23,.78))}
+.gallery-tile span{color:#fff7eb}
+@media(max-width:760px){.site-logo{width:48px;height:48px}.nav{background:rgba(255,250,242,.86)}.gallery-section{border-radius:15px;margin-top:18px;margin-bottom:22px}}
