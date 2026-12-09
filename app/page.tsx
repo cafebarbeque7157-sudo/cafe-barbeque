@@ -35,7 +35,7 @@ export default function Home(){
   {id:"f3",name:"A feast to share",image_url:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=85"},
   {id:"f4",name:"Made for good times",image_url:"https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=900&q=85"}
  ];
- const photos=galleryItems.length?galleryItems:fallback;const rotationPhotos=rotationItems.length?rotationItems:photos;
+ const photos=galleryItems.length?galleryItems:fallback;const rotationPhotos=rotationItems;
  return <main className="cb-home">
   <div className="announcement">CHARCOAL GRILLED <span>✦</span> FRESHLY PREPARED <span>✦</span> KUNDARA</div>
   <header className="nav wrap"><a className="brand" href="/" aria-label="CAFE BARBEQUE home">{logoUrl?<img className="site-logo" src={logoUrl} alt="CAFE BARBEQUE logo"/>:<span>CAFE <b>BARBEQUE</b><small>GRILL · EAT · ENJOY</small></span>}</a><nav><a href="/">Home</a><Link href="/menu">Menu</Link><a href="/menu#story">Our story</a><a href="/menu#visit">Visit us</a></nav><Link className="outline-btn" href="/menu">ORDER ONLINE ↗</Link></header>
