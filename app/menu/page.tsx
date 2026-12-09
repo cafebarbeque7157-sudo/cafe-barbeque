@@ -48,10 +48,10 @@ export default function Home() {
     const orderItems=dishes.flatMap(d=>d.price_options?.length
       ?d.price_options.filter(o=>cart[`${d.id}::${o.label}`]).map(o=>({product_id:d.id,name:d.name,variant:o.label,quantity:cart[`${d.id}::${o.label}`],unit_price:o.price,line_total:o.price*cart[`${d.id}::${o.label}`]}))
       :(cart[d.id]?[{product_id:d.id,name:d.name,variant:null,quantity:cart[d.id],unit_price:d.price,line_total:d.price*cart[d.id]}]:[]));
-    const {error}=await supabase.from("orders").insert({order_number:orderNo,customer_name:customer.name.trim(),customer_phone:customer.phone.trim(),delivery_address:customer.address.trim()+(locationLink?"\\nLocation: "+locationLink:""),items:orderItems,total,status:"new"});
+    const {error}=await supabase.from("orders").insert({order_number:orderNo,customer_name:customer.name.trim(),customer_phone:customer.phone.trim(),delivery_address:customer.address.trim()+(locationLink?"\nLocation: "+locationLink:""),items:orderItems,total,status:"new"});
     if(error){setOrderStatus("We could not save your order. Please try again or call the restaurant.");setPlacingOrder(false);return;}
     const lines=orderItems.map(item=>`• ${item.name}${item.variant?` (${item.variant})`:""} x ${item.quantity} = ₹${item.line_total}`);
-    const msg=encodeURIComponent(`CAFE BARBEQUE — NEW ORDER\nOrder: ${orderNo}\n\n${lines.join("\n")}\n\nTotal: ₹${total}\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nAddress: ${customer.address}${locationLink?"\\nMap: "+locationLink:""}`);
+    const msg=encodeURIComponent(`CAFE BARBEQUE — NEW ORDER\nOrder: ${orderNo}\n\n${lines.join("\n")}\n\nTotal: ₹${total}\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nAddress: ${customer.address}${locationLink?"\nMap: "+locationLink:""}`);
     setOrderStatus(`Order ${orderNo} saved. Opening WhatsApp…`);
     setCart({});setCustomer({name:"",phone:"",address:""});setPlacingOrder(false);
     window.location.href=`https://wa.me/${whatsapp}?text=${msg}`;
