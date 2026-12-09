@@ -74,6 +74,7 @@ export default function TrackOrderPage() {
 
   const currentIndex = order ? stages.findIndex(s => s.key === order.status) : -1;
   const cancelled = order?.status === "cancelled";
+  const etaMinutesRemaining = order?.estimated_delivery_at ? Math.max(0, Math.ceil((new Date(order.estimated_delivery_at).getTime() - Date.now()) / 60000)) : null;
 
   return (
     <main style={{ minHeight: "100vh", background: "#0b0f10", color: "#f5f0e6", padding: "24px 16px 64px" }}>
@@ -101,7 +102,7 @@ export default function TrackOrderPage() {
             <div><p style={{ color: "#e6a36f", fontSize: 11, letterSpacing: 2, margin: 0 }}>ORDER NUMBER</p><h2 style={{ margin: "6px 0" }}>{order.order_number}</h2><button onClick={copyOrderCode} style={{ ...buttonStyle, display:"block", width: "100%", marginTop: 12, padding: "12px 14px" }}>COPY ORDER CODE</button>{copyStatus && <p style={{ color: "#c7bfae", fontSize: 12, marginBottom:0 }}>{copyStatus}</p>}</div>
             <span style={{ color: cancelled ? "#ff9b8f" : "#e6a36f", border: "1px solid currentColor", padding: "7px 12px", borderRadius: 30, fontSize: 12 }}>{cancelled ? "CANCELLED" : stages[currentIndex]?.label || order.status}</span>
           </div>
-          <p style={{ color: "#aaa49a", fontSize: 13 }}>Placed {new Date(order.created_at).toLocaleString("en-IN")}</p>{order.status==="out_for_delivery"&&order.estimated_delivery_at&&<div style={{background:"#24201b",border:"1px solid #9a6544",borderRadius:12,padding:16,margin:"16px 0"}}><p style={{color:"#e6a36f",fontSize:11,letterSpacing:2,margin:"0 0 6px"}}>ESTIMATED ARRIVAL</p><h3 style={{fontSize:28,margin:"0 0 5px",color:"#f0b988"}}>{new Date(order.estimated_delivery_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</h3><p style={{color:"#c7bfae",fontSize:12,margin:0}}>Approximate delivery time based on road distance and a traffic allowance.</p></div>}
+          <p style={{ color: "#aaa49a", fontSize: 13 }}>Placed {new Date(order.created_at).toLocaleString("en-IN")}</p>{order.status==="out_for_delivery"&&order.estimated_delivery_at&&<div style={{background:"#24201b",border:"1px solid #9a6544",borderRadius:12,padding:16,margin:"16px 0"}}><p style={{color:"#e6a36f",fontSize:11,letterSpacing:2,margin:"0 0 6px"}}>ESTIMATED ARRIVAL</p><h3 style={{fontSize:28,margin:"0 0 5px",color:"#f0b988"}}>{new Date(order.estimated_delivery_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</h3><p style={{color:"#c7bfae",fontSize:12,margin:0}}>{etaMinutesRemaining===null?"Approximate delivery time based on road distance and a traffic allowance.":etaMinutesRemaining>0?"Approximately "+etaMinutesRemaining+" minutes remaining.":"Your estimated arrival time is now. Please contact the restaurant if your delivery is delayed."}</p></div>}
           {cancelled ? <p style={{ color: "#ff9b8f" }}>This order was cancelled. Please contact the restaurant if you need help.</p> :
             <div style={{ margin: "26px 0" }}>
               {stages.map((stage, i) => {
