@@ -16,3 +16,10 @@
 .admin-card{border-color:#704a35;background:#141a19}
 .admin-shell{background:radial-gradient(ellipse at 80% 10%,#33231b 0,transparent 35%),#0b1010}
 .admin-input{background:#1b2522;border-color:#514238}
+
+/* Compact signed-in admin header and contained mobile menu */
+.admin-tools{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+.admin-dashboard-label{display:flex;justify-content:flex-end;align-items:center;width:100%;box-sizing:border-box;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid #403321;color:#d58a5b;font-size:10px;font-weight:700;letter-spacing:2.2px;text-align:right}
+.admin-tabs{width:100%;max-width:100%;min-width:0;box-sizing:border-box;justify-content:flex-start;overscroll-behavior-x:contain}
+.admin-tabs button{flex-shrink:0}
+@media(max-width:600px){.admin-card{padding:24px 18px}.admin-dashboard-label{font-size:9px;letter-spacing:1.8px}.admin-tabs{margin-top:14px;padding-bottom:10px}.admin-tabs button{padding:11px 10px;font-size:9px}}
