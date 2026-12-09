@@ -2,6 +2,11 @@
 import { useEffect,useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import "./admin.css";
+function parseMapCoordinates(value:string):{lat:number;lng:number}|null{
+ const patterns=[/@(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/,/![34]d(-?\\d+(?:\\.\\d+)?)![34]d(-?\\d+(?:\\.\\d+)?)/,/[?&](?:q|query|ll|center)=(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/];
+ for(const pattern of patterns){const match=value.match(pattern);if(match){const lat=Number(match[1]),lng=Number(match[2]);if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};}}
+ return null;
+}
 type PriceOption={label:string;price:number};
 type Product={id:string;name:string;description:string|null;category:string;price:number;price_options?:PriceOption[];cost_price:number;cost_options?:{label:string;cost:number}[];image_url:string|null;is_available:boolean};
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL||"",key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
