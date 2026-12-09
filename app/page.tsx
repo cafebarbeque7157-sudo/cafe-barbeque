@@ -22,7 +22,9 @@ export default function Home(){
    if(!live)return;
    const curated=(gallery.data||[]).map((item:any)=>({id:item.id,name:item.title,image_url:item.image_url}));
    const productPhotos=(products.data||[]).map((item:any)=>({id:item.id,name:item.name,image_url:item.image_url}));
-   setGalleryItems(curated.length?curated:productPhotos);\n   setRotationItems((rotation.data||[]).map((item:any)=>({id:item.id,name:item.title,image_url:item.image_url})));\n   setRotationEnabled(settings.data?.rotation_enabled??true);setRotationSpeed(settings.data?.rotation_speed_seconds??34);setRotationPauseOnHover(settings.data?.rotation_pause_on_hover??true);
+   setGalleryItems(curated.length?curated:productPhotos);
+   setRotationItems((rotation.data||[]).map((item:any)=>({id:item.id,name:item.title,image_url:item.image_url})));
+   setRotationEnabled(settings.data?.rotation_enabled??true);setRotationSpeed(settings.data?.rotation_speed_seconds??34);setRotationPauseOnHover(settings.data?.rotation_pause_on_hover??true);
    setOffers((offerData.data||[]) as {id:string;title:string;description:string|null;offer_label:string|null}[]);
    const path=settings.data?.logo_path;
    if(path&&supabase){const {data}=supabase.storage.from("cafe-assets").getPublicUrl(path);setLogoUrl(data.publicUrl)}
