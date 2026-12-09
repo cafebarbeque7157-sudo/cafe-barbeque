@@ -14,6 +14,11 @@ type TrackedOrder = {
   status: string;
   created_at: string;
   customer_notes: string | null;
+  subtotal: number;
+  delivery_distance_km: number | null;
+  delivery_fee: number;
+  estimated_delivery_at: string | null;
+  out_for_delivery_at: string | null;
 };
 
 const stages = [
