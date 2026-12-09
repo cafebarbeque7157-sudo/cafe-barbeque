@@ -53,7 +53,7 @@ export default function Home() {
     const lines=orderItems.map(item=>`• ${item.name}${item.variant?` (${item.variant})`:""} x ${item.quantity} = ₹${item.line_total}`);
     const msg=encodeURIComponent(`CAFE BARBEQUE — NEW ORDER\nOrder: ${orderNo}\n\n${lines.join("\n")}\n\nTotal: ₹${total}\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nAddress: ${customer.address}${locationLink?"\nMap: "+locationLink:""}`);
     setOrderStatus(`Order ${orderNo} saved. Opening WhatsApp…`);
-    setCart({});setCustomer({name:"",phone:"",address:""});setPlacingOrder(false);
+    setCart({});setCustomer({name:"",phone:"",address:""});setLocationLink("");setLocationStatus("");setPlacingOrder(false);
     window.location.href=`https://wa.me/${whatsapp}?text=${msg}`;
   };
   return <main>
