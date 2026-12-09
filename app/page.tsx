@@ -22,7 +22,7 @@ export default function Home() {
   useEffect(()=>{let live=true;(async()=>{
     if(!supabase){setLoadError("Menu is temporarily unavailable.");setLoading(false);return;}
     const [{data,error},{data:settings}]=await Promise.all([
-      supabase.from("products").select("id,name,category,description,price,image_url,is_available").eq("is_available",true).order("created_at",{ascending:true}),
+      supabase.from("products").select("id,name,category,description,price,price_options,image_url,is_available").eq("is_available",true).order("created_at",{ascending:true}),
       supabase.from("site_settings").select("logo_path").eq("id",1).maybeSingle()
     ]);
     if(!live)return;
