@@ -3,8 +3,20 @@ import { useEffect,useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import "./admin.css";
 function parseMapCoordinates(value:string):{lat:number;lng:number}|null{
- const patterns=[/@(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/,/![34]d(-?\\d+(?:\\.\\d+)?)![34]d(-?\\d+(?:\\.\\d+)?)/,/[?&](?:q|query|ll|center)=(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/];
- for(const pattern of patterns){const match=value.match(pattern);if(match){const lat=Number(match[1]),lng=Number(match[2]);if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};}}
+ const text=value.trim();
+ const patterns=[
+  /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+  /[?&](?:q|query|ll|center|destination)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+  /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+  /(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/
+ ];
+ for(const pattern of patterns){
+  const match=text.match(pattern);
+  if(match){
+   const lat=Number(match[1]),lng=Number(match[2]);
+   if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};
+  }
+ }
  return null;
 }
 type PriceOption={label:string;price:number};
