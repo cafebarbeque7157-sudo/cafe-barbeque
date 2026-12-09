@@ -16,3 +16,31 @@ main{padding-bottom:82px}.sticky-cart{position:fixed;left:0;right:0;bottom:0;z-i
 .sticky-cart .gold-btn:active{transform:scale(.97)}
 @media(max-width:760px){.cart-panel{animation:cartPanelIn .32s cubic-bezier(.2,.75,.25,1) both}}
 @media(prefers-reduced-motion:reduce){.overlay,.cart-panel,.cart-line{animation:none!important}.add-btn,.sticky-cart .gold-btn{transition:none!important}}
+
+
+/* CAFE BARBEQUE refreshed espresso-and-copper identity */
+:root{--black:#0b1010;--panel:#151d1b;--gold:#bd764b;--gold2:#e6a36f;--red:#9d4e3f;--cream:#f6efe5;--muted:#b2a99d}
+body{background:#0b1010;color:#f6efe5}
+.announcement{background:#bd764b;color:#160f0b}
+.hero{background:#0c1211}
+.hero-image{background:linear-gradient(90deg,#0b1010 0%,rgba(11,16,16,.92) 29%,rgba(11,16,16,.3) 72%,rgba(11,16,16,.15)),linear-gradient(0deg,#0b1010,transparent 25%),url('https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=2000&q=90') center/cover}
+.dish-card,.cart-panel{background:#151d1b;border-color:#34413b}
+.story{background:#151d1b}
+.ticker{border-color:#3b3028}
+.outline-btn,.add-btn{border-color:#87573b}
+.sticky-cart{background:rgba(12,18,17,.97);border-top-color:#87573b}
+.cart-panel input,.cart-panel textarea{background:#1b2522;border-color:#4b4a40}
+.filter{background:#151d1b;border-color:#3c433d}
+.gallery-section{padding:88px 0 96px}
+.gallery-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.gallery-heading h2{font:500 clamp(34px,5vw,54px) 'Playfair Display',serif;margin:0 0 8px;letter-spacing:-1px}
+.gallery-heading h2 em{color:var(--gold2)}
+.gallery-heading p:not(.eyebrow){color:var(--muted);font-size:13px;margin:0}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:190px;gap:14px}
+.gallery-tile{position:relative;display:block;overflow:hidden;background:#18201d;border:1px solid #3b4038;min-height:0}
+.gallery-tile:first-child{grid-column:span 2;grid-row:span 2}
+.gallery-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease,filter .3s ease}
+.gallery-tile:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(5,9,8,.85))}
+.gallery-tile span{position:absolute;z-index:1;left:16px;right:12px;bottom:14px;color:#fff4e7;font:500 18px 'Playfair Display',serif}
+.gallery-tile:hover img{transform:scale(1.06);filter:saturate(1.08)}
+@media(max-width:760px){.gallery-section{padding:60px 0}.gallery-heading{align-items:flex-start;flex-direction:column}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:145px;gap:9px}.gallery-tile:first-child{grid-column:span 2;grid-row:span 2}.gallery-tile span{font-size:15px;left:11px;bottom:11px}}
