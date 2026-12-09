@@ -71,16 +71,16 @@ export default function TrackOrderPage() {
   const cancelled = order?.status === "cancelled";
 
   return (
-    <main style={{ minHeight: "100vh", background: "#10100f", color: "#f5f0e6", padding: "24px 16px 64px" }}>
+    <main style={{ minHeight: "100vh", background: "#0b0f10", color: "#f5f0e6", padding: "24px 16px 64px" }}>
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
-        <a href="/menu" style={{ color: "#d6b66d", textDecoration: "none", letterSpacing: 1, fontSize: 13 }}>← BACK TO MENU</a>
+        <a href="/menu" style={{ color: "#e6a36f", textDecoration: "none", letterSpacing: 1, fontSize: 13 }}>← BACK TO MENU</a>
         <header style={{ padding: "36px 0 24px" }}>
           <p style={{ color: "#d6b66d", letterSpacing: 3, fontSize: 11 }}>CAFE BARBEQUE · KUNDARA</p>
           <h1 style={{ fontSize: "clamp(34px,7vw,52px)", margin: "8px 0" }}>Track your <em>order.</em></h1>
           <p style={{ color: "#aaa49a" }}>Enter your Order Code and phone number to see live order progress.</p>
         </header>
 
-        <section style={{ background: "#1b1a17", border: "1px solid #39352d", borderRadius: 16, padding: 22 }}>
+        <section style={{ background: "#1c2221", border: "1px solid #393a36", borderRadius: 16, padding: 22 }}>
           <label style={{ display: "block", color: "#d6b66d", fontSize: 12, marginBottom: 7 }}>ORDER CODE</label>
           <input value={code} onChange={e => setCode(e.target.value)} placeholder="Example: CBXXXXXXXXXX" autoCapitalize="characters" style={fieldStyle} />
           <label style={{ display: "block", color: "#d6b66d", fontSize: 12, margin: "16px 0 7px" }}>PHONE NUMBER USED FOR ORDER</label>
@@ -96,7 +96,7 @@ export default function TrackOrderPage() {
             <div><p style={{ color: "#d6b66d", fontSize: 11, letterSpacing: 2, margin: 0 }}>ORDER NUMBER</p><h2 style={{ margin: "6px 0" }}>{order.order_number}</h2><button onClick={copyOrderCode} style={{ ...buttonStyle, display:"block", width: "100%", marginTop: 12, padding: "12px 14px" }}>COPY ORDER CODE</button>{copyStatus && <p style={{ color: "#c7bfae", fontSize: 12, marginBottom:0 }}>{copyStatus}</p>}</div>
             <span style={{ color: cancelled ? "#ff9b8f" : "#d6b66d", border: "1px solid currentColor", padding: "7px 12px", borderRadius: 30, fontSize: 12 }}>{cancelled ? "CANCELLED" : stages[currentIndex]?.label || order.status}</span>
           </div>
-          <p style={{ color: "#aaa49a", fontSize: 13 }}>Placed {new Date(order.created_at).toLocaleString("en-IN")}</p>
+          <p style={{ color: "#aaa49a", fontSize: 13 }}>Placed {new Date(order.created_at).toLocaleString("en-IN")}</p>{order.status==="out_for_delivery"&&order.estimated_delivery_at&&<div style={{background:"#24201b",border:"1px solid #9a6544",borderRadius:12,padding:16,margin:"16px 0"}}><p style={{color:"#e6a36f",fontSize:11,letterSpacing:2,margin:"0 0 6px"}}>ESTIMATED ARRIVAL</p><h3 style={{fontSize:28,margin:"0 0 5px",color:"#f0b988"}}>{new Date(order.estimated_delivery_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</h3><p style={{color:"#c7bfae",fontSize:12,margin:0}}>Approximate delivery time based on road distance and a traffic allowance.</p></div>}
           {cancelled ? <p style={{ color: "#ff9b8f" }}>This order was cancelled. Please contact the restaurant if you need help.</p> :
             <div style={{ margin: "26px 0" }}>
               {stages.map((stage, i) => {
@@ -104,10 +104,10 @@ export default function TrackOrderPage() {
                 const active = currentIndex === i;
                 return <div key={stage.key} style={{ display: "flex", gap: 14, minHeight: 68 }}>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 22 }}>
-                    <span style={{ width: 18, height: 18, borderRadius: 20, background: done ? "#d6b66d" : "#39352d", border: "2px solid " + (done ? "#d6b66d" : "#70695b") }} />
+                    <span style={{ width: 18, height: 18, borderRadius: 20, background: done ? "#d6b66d" : "#39352d", border: "2px solid " + (done ? "#d6b66d" : "#746b60") }} />
                     {i < stages.length - 1 && <span style={{ width: 2, flex: 1, background: done && currentIndex > i ? "#d6b66d" : "#39352d" }} />}
                   </div>
-                  <div style={{ paddingBottom: 16 }}><b style={{ color: active ? "#e5c77e" : done ? "#f5f0e6" : "#777168" }}>{stage.label}</b><p style={{ margin: "4px 0 0", fontSize: 12, color: "#999187" }}>{stage.detail}</p></div>
+                  <div style={{ paddingBottom: 16 }}><b style={{ color: active ? "#f0b988" : done ? "#f5f0e6" : "#8b8175" }}>{stage.label}</b><p style={{ margin: "4px 0 0", fontSize: 12, color: "#999187" }}>{stage.detail}</p></div>
                 </div>;
               })}
             </div>}
@@ -115,7 +115,7 @@ export default function TrackOrderPage() {
             <h3 style={{ color: "#d6b66d", fontSize: 13, letterSpacing: 1 }}>ORDER SUMMARY</h3>
             {(order.items || []).map((item, i) => <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "7px 0", fontSize: 13 }}><span>{item.name}{item.variant ? " (" + item.variant + ")" : ""} × {item.quantity}</span><b>₹{Number(item.line_total).toFixed(0)}</b></div>)}
             {order.customer_notes && <p style={{ color: "#c6bba7", fontSize: 13 }}>Special instructions: {order.customer_notes}</p>}
-            <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #39352d", marginTop: 10, paddingTop: 14, fontSize: 18 }}><b>Total</b><b style={{ color: "#e5c77e" }}>₹{Number(order.total).toFixed(0)}</b></div>
+            <div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",fontSize:13}}><span>Delivery distance</span><b>{order.delivery_distance_km===null?"Not available":Number(order.delivery_distance_km).toFixed(2)+" km"}</b></div><div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",fontSize:13}}><span>Delivery charge</span><b>{Number(order.delivery_fee||0)===0?"FREE":"₹"+Number(order.delivery_fee).toFixed(2)}</b></div><div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #514238", marginTop: 10, paddingTop: 14, fontSize: 18 }}><b>Total</b><b style={{ color: "#f0b988" }}>₹{Number(order.total).toFixed(0)}</b></div>
           </div>
           <p style={{ color: "#777168", fontSize: 11, marginTop: 18 }}>Order status refreshes automatically every few seconds while this page is open.</p>
         </section>}
@@ -124,5 +124,5 @@ export default function TrackOrderPage() {
   );
 }
 
-const fieldStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", background: "#10100f", color: "#f5f0e6", border: "1px solid #514a3c", borderRadius: 9, padding: "14px 12px", fontSize: 16 };
+const fieldStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", background: "#10100f", color: "#f5f0e6", border: "1px solid #554b40", borderRadius: 9, padding: "14px 12px", fontSize: 16 };
 const buttonStyle: React.CSSProperties = { width: "100%", marginTop: 18, border: 0, borderRadius: 9, padding: 15, background: "#d6b66d", color: "#16130d", fontWeight: 700, letterSpacing: 1, cursor: "pointer" };
