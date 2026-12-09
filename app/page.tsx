@@ -16,12 +16,13 @@ export default function Home(){
    supabase.from("gallery_items").select("id,title,caption,image_url").eq("display_area","gallery").eq("is_active",true).order("sort_order").order("created_at",{ascending:false}).limit(12),
    supabase.from("products").select("id,name,image_url").eq("is_available",true).not("image_url","is",null).order("created_at",{ascending:false}).limit(12),
    supabase.from("site_settings").select("logo_path").eq("id",1).maybeSingle(),
-   supabase.from("site_offers").select("id,title,description,offer_label").eq("is_active",true).order("starts_at",{ascending:false}).limit(8)
-  ]).then(([gallery,products,settings,offerData])=>{
+   supabase.from("site_offers").select("id,title,description,offer_label").eq("is_active",true).order("starts_at",{ascending:false}).limit(8),
+   supabase.from("gallery_items").select("id,title,caption,image_url").eq("display_area","rotation").eq("is_active",true).order("sort_order").order("created_at",{ascending:false}).limit(12)
+  ]).then(([gallery,products,settings,offerData,rotation])=>{
    if(!live)return;
    const curated=(gallery.data||[]).map((item:any)=>({id:item.id,name:item.title,image_url:item.image_url}));
    const productPhotos=(products.data||[]).map((item:any)=>({id:item.id,name:item.name,image_url:item.image_url}));
-   setGalleryItems(curated.length?curated:productPhotos);\n   const {data:rotationData}=await supabase.from("gallery_items").select("id,title,caption,image_url").eq("display_area","rotation").eq("is_active",true).order("sort_order").order("created_at",{ascending:false}).limit(12);setRotationItems((rotationData||[]) as GalleryItem[]);
+   setGalleryItems(curated.length?curated:productPhotos);\n   setRotationItems((rotation.data||[]).map((item:any)=>({id:item.id,name:item.title,image_url:item.image_url})));
    setOffers((offerData.data||[]) as {id:string;title:string;description:string|null;offer_label:string|null}[]);
    const path=settings.data?.logo_path;
    if(path&&supabase){const {data}=supabase.storage.from("cafe-assets").getPublicUrl(path);setLogoUrl(data.publicUrl)}
