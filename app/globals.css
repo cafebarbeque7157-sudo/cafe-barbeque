@@ -365,3 +365,44 @@ footer{background:rgba(2,23,16,.86);border-top:1px solid rgba(180,255,213,.18);c
 @media(max-width:900px){.dish-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 @media(max-width:600px){.menu-section{padding-top:38px}.menu-section .section-top{padding:22px 18px;border-radius:18px;gap:18px}.menu-section .section-top h2{font-size:43px}.menu-section .section-top .outline-btn{width:100%}.dish-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.dish-photo{aspect-ratio:1/1;height:auto}.dish-info{padding:13px 12px 15px}.dish-info h3{font-size:18px}.dish-desc{font-size:10px;line-height:1.5;min-height:45px}.dish-photo span{top:8px;left:8px;padding:6px 8px;font-size:7px;letter-spacing:.7px}.dish-size-options{gap:6px}.dish-size-options .add-btn{font-size:9px;padding:8px 9px}.dish-bottom>.add-btn{font-size:9px;padding:9px 11px}}
 @media(max-width:360px){.dish-grid{grid-template-columns:1fr}.dish-photo{aspect-ratio:16/10}.dish-info h3{font-size:21px}}
+
+/* Refined premium menu gradient finish */
+.menu-section .section-top{
+ background:linear-gradient(125deg,rgba(7,43,31,.96),rgba(9,91,61,.92) 52%,rgba(20,133,86,.88));
+ border:1px solid rgba(165,255,205,.32);
+ box-shadow:0 22px 56px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.menu-section .section-top h2,.menu-section .section-top .muted{color:#effff5}
+.menu-section .section-top h2 em{
+ background:linear-gradient(100deg,#a6f5ca,#f3d49a 55%,#fff7e8);
+ background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.menu-section .section-top .outline-btn,.dish-bottom>.add-btn{
+ background:linear-gradient(115deg,#08794e,#16a66b 55%,#9aefbd);
+ color:#062719;border:1px solid rgba(226,255,238,.55);
+ box-shadow:0 10px 26px rgba(4,112,68,.25);
+}
+.dish-card{
+ background:linear-gradient(155deg,rgba(11,67,48,.98),rgba(5,35,27,.98) 70%,rgba(20,91,61,.96))!important;
+ border:1px solid rgba(166,245,202,.3)!important;
+ box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.dish-info{background:linear-gradient(145deg,rgba(10,62,44,.98),rgba(5,39,29,.98));}
+.dish-info h3,.dish-bottom>b{color:#effff5}
+.dish-category{color:#91edb8}
+.dish-desc{color:#c2ddce}
+.dish-size-options .add-btn{
+ background:linear-gradient(125deg,rgba(220,255,235,.16),rgba(113,205,151,.12));
+ color:#eafff1;border:1px solid rgba(166,245,202,.35);
+}
+.dish-size-options .add-btn:hover{
+ background:linear-gradient(115deg,#08794e,#16a66b 55%,#9aefbd);color:#062719;
+}
+.menu-message,.menu-empty{
+ background:linear-gradient(130deg,rgba(8,72,49,.96),rgba(15,117,75,.9),rgba(5,43,32,.96));
+ border:1px solid rgba(166,245,202,.3);color:#effff5;
+}
+@media(max-width:600px){
+ .menu-section .section-top{background:linear-gradient(145deg,rgba(7,43,31,.98),rgba(9,91,61,.94))}
+ .dish-card{box-shadow:0 12px 28px rgba(0,0,0,.25)!important}
+}
