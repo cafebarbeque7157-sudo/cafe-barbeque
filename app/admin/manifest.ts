@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "CB Admin",
     description: "Private CAFE BARBEQUE restaurant management app.",
     start_url: "/admin",
-    scope: "/",
+    scope: "/admin",
     display: "standalone",
     orientation: "portrait",
     background_color: "#090909",
