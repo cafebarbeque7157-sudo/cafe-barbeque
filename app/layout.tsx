@@ -9,5 +9,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}<script dangerouslySetInnerHTML={{__html: "if (typeof window !== \\"undefined\\" && \\"serviceWorker\\" in navigator) window.addEventListener(\\"load\\", () => navigator.serviceWorker.register(\\"/sw.js\\").catch(() => {}));"}} /></body></html>;
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }",
+          }}
+        />
+      </body>
+    </html>
+  );
 }
