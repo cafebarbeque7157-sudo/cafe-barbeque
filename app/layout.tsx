@@ -3,8 +3,6 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "CAFE BARBEQUE Online Order",
-  applicationName: "CAFE BARBEQUE Online Order",
-  manifest: "/manifest.webmanifest",
   description: "Arabic-style grills, crispy chicken and more in Kundara, Kerala. Order directly on WhatsApp.",
 };
 
