@@ -33,3 +33,69 @@
 .admin-tabs{overflow-x:auto;white-space:nowrap;max-width:100%;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .admin-tabs button{flex-shrink:0}
 @media(max-width:520px){.gallery-admin-item{align-items:flex-start}.gallery-admin-item img{width:88px!important;height:76px!important}.gallery-admin-item .admin-product-actions{width:100%}}
+
+
+/* Premium Arabic-grill admin refresh: charcoal, warm gold and restrained fire accent */
+.admin-shell{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(229,57,53,.12),transparent 34%),
+    radial-gradient(ellipse at 88% 8%,rgba(255,193,7,.14),transparent 36%),
+    linear-gradient(145deg,#080909 0%,#11100e 52%,#090909 100%);
+  color:#f8f3e8;
+  animation:cb-shell-in .7s ease both;
+}
+.admin-card{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,193,7,.32);
+  border-radius:18px;
+  background:linear-gradient(155deg,rgba(27,26,23,.98),rgba(13,14,13,.98));
+  box-shadow:0 24px 80px rgba(0,0,0,.48),0 0 36px rgba(255,193,7,.055);
+  animation:cb-card-in .85s cubic-bezier(.2,.75,.25,1) both;
+}
+.admin-card:before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:2px;
+  background:linear-gradient(90deg,transparent,#e53935 24%,#ffc107 52%,transparent);
+  opacity:.9;
+}
+.admin-card h1{color:#fff8e9;letter-spacing:-.8px}
+.admin-card h1 em,.admin-kicker,.admin-user b{color:#ffc107}
+.admin-input{
+  border:1px solid #494033;
+  border-radius:10px;
+  background:#111210;
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.admin-input:focus{
+  outline:none;
+  border-color:#ffc107;
+  background:#171510;
+  box-shadow:0 0 0 3px rgba(255,193,7,.12);
+}
+.admin-submit,.admin-action{
+  border-radius:10px;
+  background:linear-gradient(105deg,#ffc107,#e6a82b);
+  color:#17120a;
+  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;
+  box-shadow:0 7px 22px rgba(255,193,7,.12);
+}
+.admin-submit:hover,.admin-action:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 10px 28px rgba(255,193,7,.2)}
+.admin-tabs button{border-radius:9px;transition:background .2s ease,color .2s ease,transform .2s ease}
+.admin-tabs button:active{transform:scale(.97)}
+.admin-tabs button.active{background:#ffc107;color:#17120a;border-color:#ffc107}
+.admin-status{border:1px solid rgba(255,193,7,.22);border-radius:10px;background:#211b10}
+.admin-section{animation:cb-content-in .35s ease both}
+.admin-product{transition:background .2s ease,padding .2s ease}
+.admin-product:hover{background:rgba(255,193,7,.035)}
+.admin-top a{color:#ffc107}
+.admin-logout{border-radius:9px}
+@keyframes cb-shell-in{from{opacity:0}to{opacity:1}}
+@keyframes cb-card-in{from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes cb-content-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+  .admin-shell,.admin-card,.admin-section{animation:none!important}
+  .admin-submit,.admin-action,.admin-tabs button,.admin-input,.admin-product{transition:none!important}
+}
