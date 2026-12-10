@@ -99,3 +99,27 @@
   .admin-shell,.admin-card,.admin-section{animation:none!important}
   .admin-submit,.admin-action,.admin-tabs button,.admin-input,.admin-product{transition:none!important}
 }
+
+
+/* Full-screen black startup transition for the installed admin web app */
+.admin-splash{
+  position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+  background:#030303;color:#f8f2e5;
+  animation:cb-splash-out .55s ease 0.58s both;
+}
+.admin-splash-mark{
+  display:flex;flex-direction:column;align-items:center;gap:13px;
+  animation:cb-splash-in .65s cubic-bezier(.2,.7,.25,1) both;
+}
+.admin-splash-line{
+  display:block;width:42px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,#e53935,#ffc107);
+  box-shadow:0 0 18px rgba(255,193,7,.45);
+  animation:cb-splash-line 1s ease both;
+}
+.admin-splash-name{font:600 19px 'DM Sans',sans-serif;letter-spacing:4px;color:#f6f0e4}
+.admin-splash-caption{font:700 9px 'DM Sans',sans-serif;letter-spacing:5px;color:#d5a52b}
+@keyframes cb-splash-in{from{opacity:0;transform:translateY(9px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes cb-splash-line{from{transform:scaleX(.15);opacity:.2}to{transform:scaleX(1);opacity:1}}
+@keyframes cb-splash-out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.admin-splash,.admin-splash-mark,.admin-splash-line{animation:none!important}.admin-splash{display:none}}
