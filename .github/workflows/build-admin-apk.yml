@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "capacitor.config.ts"
+      - "app/admin/page.tsx"
+      - "app/admin/manifest.ts"
       - "www/**"
       - ".github/workflows/build-admin-apk.yml"
   workflow_dispatch:
