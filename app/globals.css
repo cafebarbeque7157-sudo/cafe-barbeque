@@ -190,3 +190,21 @@ footer{background:linear-gradient(110deg,#e9e2d4,#dfe8da);border-top:1px solid #
 .cb-home footer{margin-top:40px}
 @media(max-width:850px){.cb-highlights{grid-template-columns:repeat(2,1fr)}.cb-highlights>div:nth-child(2){border-right:0}.cb-highlights>div:nth-child(-n+2){border-bottom:1px solid rgba(139,91,63,.2)}.cb-about{gap:32px}.cb-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cb-popular-card{height:260px}}
 @media(max-width:600px){.cb-hero{min-height:610px}.cb-hero .hero-content{padding-top:90px;padding-bottom:95px}.cb-hero h1{font-size:clamp(43px,12vw,62px)}.cb-hero .hero-copy{font-size:14px}.cb-highlights{margin-top:15px;margin-bottom:15px;padding:14px 0}.cb-highlights>div{padding:12px 8px;grid-template-columns:27px 1fr}.cb-highlights b{font-size:11px}.cb-highlights small{font-size:9px}.cb-about{grid-template-columns:1fr;padding-top:48px;padding-bottom:52px;gap:30px}.cb-about-images{min-height:315px}.cb-about-main{height:275px;width:82%}.cb-about-small{height:150px;width:43%;border-width:6px}.cb-about-note{bottom:18px;left:10px;padding:11px 14px}.cb-about-note b{font-size:13px}.cb-about-copy h2{font-size:36px}.cb-popular{padding-top:35px;padding-bottom:34px}.cb-popular-grid{gap:10px}.cb-popular-card{height:220px}.cb-popular-card h3{font-size:16px}.photo3d-section{padding:40px 12px 28px;border-radius:15px}.photo3d-stage{height:300px}.photo3d-ring{width:155px;height:130px}.photo3d-card{border-width:4px}.photo3d-card span{font-size:11px}.cb-home .visit{padding:44px 16px}}
+
+
+/* App installation section */
+.install-app-section{padding-top:72px;padding-bottom:72px}
+.install-app-heading{text-align:center;margin:0 auto 30px}
+.install-app-heading h2{font:500 clamp(34px,4.5vw,52px) Georgia,serif;color:#43342b;margin:8px 0}
+.install-app-heading h2 em{color:#b96543}
+.install-app-heading>p:last-child{color:#756b60;font-size:14px}
+.install-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.install-app-card{padding:30px;border:1px solid rgba(173,137,105,.3);border-radius:16px;background:linear-gradient(145deg,#fffaf2,#f0e8dc);box-shadow:0 14px 32px rgba(65,43,28,.08)}
+.install-admin-card{background:linear-gradient(145deg,#f5f0e8,#e8e4d8)}
+.install-app-icon{font-size:30px;margin-bottom:15px}
+.install-app-label{font-size:10px;font-weight:800;letter-spacing:.16em;color:#a9563d;margin:0 0 8px}
+.install-app-card h3{font:500 25px Georgia,serif;color:#43342b;margin:0 0 10px}
+.install-app-card>p:not(.install-app-label){font-size:13px;line-height:1.7;color:#756b60;min-height:44px}
+.install-app-button{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;text-decoration:none;margin-top:10px;font:800 11px inherit;letter-spacing:.08em;padding:15px 20px}
+.install-app-help{font-size:11px!important;line-height:1.6!important;color:#806c59!important;margin:14px 0 0}
+@media(max-width:650px){.install-app-section{padding-top:48px;padding-bottom:48px}.install-app-grid{grid-template-columns:1fr;gap:13px}.install-app-card{padding:23px}.install-app-card h3{font-size:22px}}
