@@ -212,3 +212,6 @@ footer{background:linear-gradient(110deg,#e9e2d4,#dfe8da);border-top:1px solid #
 .install-customer-only{grid-template-columns:minmax(0,560px);justify-content:center}
 .install-customer-only .install-app-card{text-align:center}
 .install-customer-only .install-app-card>p:not(.install-app-label){min-height:0}
+
+/* Admin login beside online ordering in the main navigation */
+.nav-actions{display:flex;align-items:center;gap:10px}.admin-login-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #80652f;color:var(--gold2);padding:12px 14px;border-radius:3px;font-size:10px;letter-spacing:1px;font-weight:700}.admin-login-link:hover{background:#d7a83e;color:#111}@media(max-width:760px){.nav-actions{gap:6px}.admin-login-link{padding:10px 8px;font-size:8px;letter-spacing:.5px}.outline-btn{padding:10px 8px;font-size:8px}}
