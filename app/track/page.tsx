@@ -63,6 +63,11 @@ export default function TrackOrderPage() {
   }
 
   useEffect(() => {
+    const queryCode = new URLSearchParams(window.location.search).get("code");
+    if (queryCode) setCode(queryCode.trim().toUpperCase());
+  }, []);
+
+  useEffect(() => {
     if (!order || !supabase) return;
     const timer = window.setInterval(async () => {
       const { data } = await supabase.rpc("track_customer_order", {
@@ -74,6 +79,7 @@ export default function TrackOrderPage() {
     return () => window.clearInterval(timer);
   }, [order?.order_number, phone]);
 
+  const displayStages = stages.map(stage => stage.key === "out_for_delivery" && order && order.order_type !== "delivery" ? { ...stage, label: "Ready for collection", detail: "Your order is ready. Please collect it from the restaurant." } : stage);
   const currentIndex = order ? stages.findIndex(s => s.key === order.status) : -1;
   const cancelled = order?.status === "cancelled";
   const etaMinutesRemaining = order?.estimated_delivery_at ? Math.max(0, Math.ceil((new Date(order.estimated_delivery_at).getTime() - Date.now()) / 60000)) : null;
@@ -107,7 +113,7 @@ export default function TrackOrderPage() {
           <p style={{ color: "#aaa49a", fontSize: 13 }}>Placed {new Date(order.created_at).toLocaleString("en-IN")}</p><p style={{color:"#c7bfae",fontSize:13}}>Order type: <b>{order.order_type==="dine_in"?"Dine-in":order.order_type==="takeaway"?"Takeaway":"Delivery"}</b> · Payment: <b>{order.payment_method==="gpay"?"Google Pay":order.payment_method==="upi"?"UPI":"Cash"}</b></p>{order.status==="out_for_delivery"&&order.estimated_delivery_at&&<div style={{background:"#24201b",border:"1px solid #9a6544",borderRadius:12,padding:16,margin:"16px 0"}}><p style={{color:"#e6a36f",fontSize:11,letterSpacing:2,margin:"0 0 6px"}}>ESTIMATED ARRIVAL</p><h3 style={{fontSize:28,margin:"0 0 5px",color:"#f0b988"}}>{new Date(order.estimated_delivery_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</h3><p style={{color:"#c7bfae",fontSize:12,margin:0}}>{etaMinutesRemaining===null?"Approximate delivery time based on road distance and a traffic allowance.":etaMinutesRemaining>0?"Approximately "+etaMinutesRemaining+" minutes remaining.":"Your estimated arrival time is now. Please contact the restaurant if your delivery is delayed."}</p></div>}
           {cancelled ? <p style={{ color: "#ff9b8f" }}>This order was cancelled. Please contact the restaurant if you need help.</p> :
             <div style={{ margin: "26px 0" }}>
-              {stages.map((stage, i) => {
+              {displayStages.map((stage, i) => {
                 const done = currentIndex >= i;
                 const active = currentIndex === i;
                 return <div key={stage.key} style={{ display: "flex", gap: 14, minHeight: 68 }}>
