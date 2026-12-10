@@ -15,7 +15,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <script
           dangerouslySetInnerHTML={{
-            __html: "if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }",
+            __html: "window.addEventListener('beforeinstallprompt', function (event) { event.preventDefault(); window.__cbInstallPrompt = event; window.dispatchEvent(new Event('cb-install-ready')); }); if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }",
           }}
         />
       </body>
