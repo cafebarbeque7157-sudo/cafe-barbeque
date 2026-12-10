@@ -208,3 +208,7 @@ footer{background:linear-gradient(110deg,#e9e2d4,#dfe8da);border-top:1px solid #
 .install-app-button{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;text-decoration:none;margin-top:10px;font:800 11px inherit;letter-spacing:.08em;padding:15px 20px}
 .install-app-help{font-size:11px!important;line-height:1.6!important;color:#806c59!important;margin:14px 0 0}
 @media(max-width:650px){.install-app-section{padding-top:48px;padding-bottom:48px}.install-app-grid{grid-template-columns:1fr;gap:13px}.install-app-card{padding:23px}.install-app-card h3{font-size:22px}}
+
+.install-customer-only{grid-template-columns:minmax(0,560px);justify-content:center}
+.install-customer-only .install-app-card{text-align:center}
+.install-customer-only .install-app-card>p:not(.install-app-label){min-height:0}
