@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-admin-apk:
@@ -42,19 +42,31 @@ jobs:
         run: npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
 
       - name: Generate Android project
-        run: npx cap add android
+        run: |
+          mkdir -p www
+          npx cap add android
 
       - name: Sync Android project
         run: npx cap sync android
 
       - name: Build installable debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: cafe-barbeque-admin-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK download release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: admin-apk-${{ github.run_number }}
+          name: CAFE BARBEQUE ADMIN APK build ${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true
