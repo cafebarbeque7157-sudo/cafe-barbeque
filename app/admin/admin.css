@@ -123,3 +123,5 @@
 @keyframes cb-splash-line{from{transform:scaleX(.15);opacity:.2}to{transform:scaleX(1);opacity:1}}
 @keyframes cb-splash-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.admin-splash,.admin-splash-mark,.admin-splash-line{animation:none!important}.admin-splash{display:none}}
+
+.admin-brand-logo{display:block;height:42px;max-width:210px;width:auto;object-fit:contain;object-position:right center;margin-left:auto}@media(max-width:600px){.admin-brand-logo{height:34px;max-width:160px}}
