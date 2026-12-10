@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CAFE BARBEQUE Ordering",
-    short_name: "CAFE BARBEQUE",
-    description: "Order food directly from CAFE BARBEQUE, Kundara.",
+    name: "CAFE BARBEQUE Online Order",
+    short_name: "CAFE BARBEQUE Order",
+    description: "CAFE BARBEQUE Online Order — browse the menu and order directly.",
     start_url: "/menu",
     scope: "/",
     display: "standalone",
