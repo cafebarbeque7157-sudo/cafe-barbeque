@@ -109,7 +109,7 @@ export default function Home() {
       "Address: "+orderAddress,
       customerNotes.trim()?"Notes: "+customerNotes.trim():"",
       "Track: "+window.location.origin+"/track?code="+orderNo
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
     if(whatsappWindow)whatsappWindow.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(whatsappLines);
     setOrderStatus("Your order has been placed successfully.");
     setCart({});setCustomer({name:"",phone:"",address:""});setCustomerNotes("");setOrderType("delivery");setPaymentMethod("cash");setLocationLink("");setLocationStatus("");setLocationAccuracy(null);setDeliveryDistanceKm(null);setDeliveryQuoteStatus("");setCopyStatus("");setPlacingOrder(false);
