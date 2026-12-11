@@ -75,9 +75,9 @@ export default function TrackOrderPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const queryCode = params.get("code");
-    const queryPhone = params.get("phone");
+    const queryPhone = params.get("phone") || window.sessionStorage.getItem("cafe-track-phone");
     if (queryCode) setCode(queryCode.trim().toUpperCase());
-    if (queryPhone) setPhone(queryPhone.trim());
+    if (queryPhone) { setPhone(queryPhone.trim()); window.sessionStorage.removeItem("cafe-track-phone"); }
     if (queryCode && queryPhone) {
       void (async () => {
         if (!supabase) { setMessage("Order tracking is temporarily unavailable."); return; }
