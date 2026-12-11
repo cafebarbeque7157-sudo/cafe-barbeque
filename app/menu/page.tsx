@@ -85,7 +85,6 @@ export default function Home() {
   const copyOrderCode=async()=>{const value=placedOrderNumber;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}else{const el=document.createElement("textarea");el.value=value;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();document.execCommand("copy");el.remove();}setCopyStatus("Order code copied successfully.");}catch{setCopyStatus("Copy failed. Long-press the order code above and choose Copy.");}};
   const order=async()=>{
     if(!supabase||!customer.name.trim()||!customer.phone.trim()||(orderType==="delivery"&&(!customer.address.trim()||deliveryDistanceKm===null))||!count||placingOrder)return;
-    const whatsappWindow=window.open("about:blank","_blank");
     setPlacingOrder(true);setOrderStatus("Saving your order…");
     const orderNo="CB"+crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
     const orderItems=dishes.flatMap(d=>d.price_options?.length
@@ -96,23 +95,6 @@ export default function Home() {
     if(error){setOrderStatus("We could not save your order. Please try again or call the restaurant.");setPlacingOrder(false);return;}
     setPlacedOrderNumber(orderNo);
     setPlacedOrderPhone(customer.phone.trim());
-    const whatsappLines=[
-      "NEW CAFE BARBEQUE ORDER",
-      "Order: "+orderNo,
-      "Customer: "+customer.name.trim(),
-      "Phone: "+customer.phone.trim(),
-      "Type: "+(orderType==="dine_in"?"Dine-in":orderType==="takeaway"?"Takeaway":"Delivery"),
-      "Items:",
-      ...orderItems.map(item=>"- "+item.name+(item.variant?" ("+item.variant+")":"")+" x"+item.quantity+" = ₹"+item.line_total),
-      "Subtotal: ₹"+total,
-      "Delivery fee: ₹"+(orderType==="delivery"?deliveryFee:0),
-      "Total: ₹"+(total+(orderType==="delivery"?deliveryFee:0)),
-      "Payment: "+paymentMethod.toUpperCase(),
-      "Address: "+orderAddress,
-      customerNotes.trim()?"Notes: "+customerNotes.trim():"",
-      "Track: "+window.location.origin+"/track?code="+orderNo
-    ].filter(Boolean).join("\n");
-    if(whatsappWindow)whatsappWindow.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(whatsappLines);
     setOrderStatus("Your order has been placed successfully.");
     setCart({});setCustomer({name:"",phone:"",address:""});setCustomerNotes("");setOrderType("delivery");setPaymentMethod("cash");setLocationLink("");setLocationStatus("");setLocationAccuracy(null);setDeliveryDistanceKm(null);setDeliveryQuoteStatus("");setCopyStatus("");setPlacingOrder(false);
     setCartOpen(false);
@@ -120,7 +102,7 @@ export default function Home() {
     window.location.href="/track?code="+encodeURIComponent(orderNo);
   };
   return <main>
-    {placedOrderNumber&&<div className="overlay" onClick={()=>setPlacedOrderNumber("")}><section className="cart-panel" onClick={e=>e.stopPropagation()}><div className="cart-head"><div><p className="eyebrow">ORDER PLACED</p><h2>Thank <em>you.</em></h2></div><button className="close-btn" onClick={()=>setPlacedOrderNumber("")}>×</button></div><p>Your order has been sent to CAFE BARBEQUE.</p><div style={{background:"#201d17",border:"1px solid #80652f",borderRadius:6,padding:14,margin:"12px 0"}}><p className="eyebrow" style={{marginBottom:6}}>YOUR ORDER CODE</p><h2 style={{margin:"0 0 14px",fontSize:26,letterSpacing:1}}>{placedOrderNumber}</h2><button type="button" className="gold-btn full" style={{width:"100%",margin:"0"}} onClick={copyOrderCode}>COPY ORDER CODE</button>{copyStatus&&<small className="muted" style={{display:"block",marginTop:9}}>{copyStatus}</small>}</div><p className="muted">Save this order number and your phone number to track your order.</p><a className="gold-btn full" href={`/track?code=${encodeURIComponent(placedOrderNumber)}`}>TRACK MY ORDER ↗</a></section></div>}
+    {placedOrderNumber&&<div className="overlay" onClick={()=>setPlacedOrderNumber("")}><section className="cart-panel" onClick={e=>e.stopPropagation()}><div className="cart-head"><div><p className="eyebrow">ORDER PLACED</p><h2>Thank <em>you.</em></h2></div><button className="close-btn" onClick={()=>setPlacedOrderNumber("")}>×</button></div><p>Your order has been received. You can track its status below.</p><div style={{background:"#201d17",border:"1px solid #80652f",borderRadius:6,padding:14,margin:"12px 0"}}><p className="eyebrow" style={{marginBottom:6}}>YOUR ORDER CODE</p><h2 style={{margin:"0 0 14px",fontSize:26,letterSpacing:1}}>{placedOrderNumber}</h2><button type="button" className="gold-btn full" style={{width:"100%",margin:"0"}} onClick={copyOrderCode}>COPY ORDER CODE</button>{copyStatus&&<small className="muted" style={{display:"block",marginTop:9}}>{copyStatus}</small>}</div><p className="muted">Save this order number and your phone number to track your order.</p><a className="gold-btn full" href={`/track?code=${encodeURIComponent(placedOrderNumber)}`}>TRACK MY ORDER ↗</a></section></div>}
     <header className="nav wrap"><a className="brand" href="/">{logoUrl&&<img src={logoUrl} alt="CAFE BARBEQUE logo"/>}<span>CAFE <b>BARBEQUE</b><small>MENU</small></span></a><div style={{display:"flex",gap:"10px",alignItems:"center"}}><a className="outline-btn" href="/track">TRACK ORDER</a><button className="outline-btn" onClick={()=>setCartOpen(true)}>Your order <span className="count">{count}</span></button></div></header>
 
     <section className="menu-section wrap" id="menu"><div className="section-top"><div><p className="eyebrow">CAFE BARBEQUE · KUNDARA</p><h2>Our <em>Menu.</em></h2><p className="muted">Explore our freshly prepared favourites, choose your portion and add it to your order.</p><a className="text-link" href="/track">TRACK YOUR ORDER ↗</a></div><button className="outline-btn" onClick={()=>setCartOpen(true)}>YOUR CART ({count})</button></div>
