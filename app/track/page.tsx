@@ -26,7 +26,8 @@ type TrackedOrder = {
 const stages = [
   { key: "new", label: "Order Placed", detail: "We have received your order." },
   { key: "confirmed", label: "Accepted", detail: "The restaurant has accepted your order." },
-  { key: "preparing", label: "Preparing", detail: "Your food is being prepared fresh." },
+  { key: "preparing", label: "Preparing", detail: "The restaurant is preparing your food fresh." },
+  { key: "ready", label: "Ready", detail: "Your order is ready." },
   { key: "out_for_delivery", label: "Out for Delivery", detail: "Your order is on its way." },
   { key: "completed", label: "Completed", detail: "Your order has been completed." },
 ];
@@ -38,6 +39,15 @@ export default function TrackOrderPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
+
+  async function refreshTrackedOrder() {
+    if (!supabase || !order) return;
+    const { data, error } = await supabase.rpc("track_customer_order", {
+      p_order_number: order.order_number,
+      p_customer_phone: phone.trim(),
+    });
+    if (!error && data?.length) setOrder(data[0] as TrackedOrder);
+  }
 
   async function copyOrderCode() { const value=order?.order_number || code.trim().toUpperCase(); try { if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}else{const el=document.createElement("textarea");el.value=value;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();document.execCommand("copy");el.remove();}setCopyStatus("Order code copied successfully."); } catch { setCopyStatus("Copy failed. Long-press the order code and choose Copy."); } }
 
@@ -63,12 +73,38 @@ export default function TrackOrderPage() {
   }
 
   useEffect(() => {
-    const queryCode = new URLSearchParams(window.location.search).get("code");
+    const params = new URLSearchParams(window.location.search);
+    const queryCode = params.get("code");
+    const queryPhone = params.get("phone");
     if (queryCode) setCode(queryCode.trim().toUpperCase());
+    if (queryPhone) setPhone(queryPhone.trim());
+    if (queryCode && queryPhone) {
+      void (async () => {
+        if (!supabase) { setMessage("Order tracking is temporarily unavailable."); return; }
+        setLoading(true);
+        const { data, error } = await supabase.rpc("track_customer_order", {
+          p_order_number: queryCode.trim().toUpperCase(),
+          p_customer_phone: queryPhone.trim(),
+        });
+        if (error) {
+          setMessage("We could not load this order yet. Please check your connection and try again.");
+        } else if (!data || data.length === 0) {
+          setMessage("Order not found. Please check your Order Code and phone number.");
+        } else {
+          setOrder(data[0] as TrackedOrder);
+          setMessage("Live order tracking is active.");
+        }
+        setLoading(false);
+      })();
+    }
   }, []);
 
   useEffect(() => {
     if (!order || !supabase) return;
+    const channel = supabase.channel("customer-track-" + order.order_number)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders", filter: "order_number=eq." + order.order_number }, () => {
+        void refreshTrackedOrder();
+      }).subscribe();
     const timer = window.setInterval(async () => {
       const { data } = await supabase.rpc("track_customer_order", {
         p_order_number: order.order_number,
@@ -76,11 +112,13 @@ export default function TrackOrderPage() {
       });
       if (data?.length) setOrder(data[0] as TrackedOrder);
     }, 5000);
-    return () => window.clearInterval(timer);
+    return () => { window.clearInterval(timer); void supabase.removeChannel(channel); };
   }, [order?.order_number, phone]);
 
-  const displayStages = stages.map(stage => stage.key === "out_for_delivery" && order && order.order_type !== "delivery" ? { ...stage, label: "Ready for collection", detail: "Your order is ready. Please collect it from the restaurant." } : stage);
-  const currentIndex = order ? stages.findIndex(s => s.key === order.status) : -1;
+  const displayStages = stages
+    .filter(stage => order?.order_type === "delivery" || stage.key !== "out_for_delivery")
+    .map(stage => stage.key === "ready" && order && order.order_type !== "delivery" ? { ...stage, label: "Ready for collection", detail: "Your order is ready. Please collect it from the restaurant." } : stage);
+  const currentIndex = order ? displayStages.findIndex(s => s.key === order.status) : -1;
   const cancelled = order?.status === "cancelled";
   const etaMinutesRemaining = order?.estimated_delivery_at ? Math.max(0, Math.ceil((new Date(order.estimated_delivery_at).getTime() - Date.now()) / 60000)) : null;
 
@@ -102,7 +140,7 @@ export default function TrackOrderPage() {
           <button onClick={findOrder} disabled={loading || !code.trim() || !phone.trim()} style={{ ...buttonStyle, opacity: loading || !code.trim() || !phone.trim() ? .55 : 1 }}>
             {loading ? "CHECKING…" : "TRACK ORDER"}
           </button>
-          {message && <p style={{ color: "#c7bfae", fontSize: 13, marginBottom: 0 }}>{message}</p>}
+          {(message || loading) && <p style={{ color: "#c7bfae", fontSize: 13, marginBottom: 0 }}>{loading ? "Loading your order…" : message}</p>}
         </section>
 
         {order && <section style={{ marginTop: 20, background: "#1c2221", border: "1px solid #393a36", borderRadius: 16, padding: 22 }}>
@@ -131,7 +169,7 @@ export default function TrackOrderPage() {
             {order.customer_notes && <p style={{ color: "#c6bba7", fontSize: 13 }}>Special instructions: {order.customer_notes}</p>}
             {order.order_type==="delivery"&&<><div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",fontSize:13}}><span>Delivery distance</span><b>{order.delivery_distance_km===null?"Not available":Number(order.delivery_distance_km).toFixed(2)+" km"}</b></div><div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",fontSize:13}}><span>Delivery charge</span><b>{Number(order.delivery_fee||0)===0?"FREE":"₹"+Number(order.delivery_fee).toFixed(2)}</b></div></>}<div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #514238", marginTop: 10, paddingTop: 14, fontSize: 18 }}><b>Total</b><b style={{ color: "#f0b988" }}>₹{Number(order.total).toFixed(0)}</b></div>
           </div>
-          <p style={{ color: "#8b8175", fontSize: 11, marginTop: 18 }}>Order status refreshes automatically every few seconds while this page is open.</p>
+          <p style={{ color: "#8b8175", fontSize: 11, marginTop: 18 }}>Live updates appear automatically when the restaurant changes your order status. Keep this page open to follow each step.</p>
         </section>}
       </div>
     </main>
