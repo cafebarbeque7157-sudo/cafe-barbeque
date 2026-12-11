@@ -10,7 +10,8 @@ export const metadata: Metadata = {
     title: "CAFE BARBEQUE",
     statusBarStyle: "black-translucent",
   },
-  formatDetection: { telephone: false },\n  icons: { icon: [{ url: "/admin/app-icon?size=192", sizes: "192x192", type: "image/png" }, { url: "/admin/app-icon?size=512", sizes: "512x512", type: "image/png" }, { url: "/icon.svg", type: "image/svg+xml" }], apple: "/admin/app-icon?size=512" },
+  formatDetection: { telephone: false },
+  icons: { icon: [{ url: "/admin/app-icon?size=192", sizes: "192x192", type: "image/png" }, { url: "/admin/app-icon?size=512", sizes: "512x512", type: "image/png" }, { url: "/icon.svg", type: "image/svg+xml" }], apple: "/admin/app-icon?size=512" },
 };
 
 export const viewport: Viewport = {
