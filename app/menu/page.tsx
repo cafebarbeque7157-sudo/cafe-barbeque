@@ -7,7 +7,7 @@ type Dish = { id:string; name:string; category:string; description:string|null; 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
-const phone = (process.env.NEXT_PUBLIC_RESTAURANT_PHONE || "08590977157").replace(/\D/g, "");
+const phone = (process.env.NEXT_PUBLIC_RESTAURANT_PHONE || "918590977157").replace(/\D/g, "");
 
 type DeliveryConfig={free_delivery_km:number;extra_km_fee:number;restaurant_latitude:number|null;restaurant_longitude:number|null;delivery_minutes_per_km:number;delivery_eta_buffer_minutes:number};
 function extractMapCoordinates(value:string):{lat:number;lng:number}|null{
@@ -84,6 +84,7 @@ export default function Home() {
   const copyOrderCode=async()=>{const value=placedOrderNumber;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}else{const el=document.createElement("textarea");el.value=value;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();document.execCommand("copy");el.remove();}setCopyStatus("Order code copied successfully.");}catch{setCopyStatus("Copy failed. Long-press the order code above and choose Copy.");}};
   const order=async()=>{
     if(!supabase||!customer.name.trim()||!customer.phone.trim()||(orderType==="delivery"&&(!customer.address.trim()||deliveryDistanceKm===null))||!count||placingOrder)return;
+    const whatsappWindow=window.open("about:blank","_blank");
     setPlacingOrder(true);setOrderStatus("Saving your order…");
     const orderNo="CB"+crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
     const orderItems=dishes.flatMap(d=>d.price_options?.length
@@ -93,6 +94,23 @@ export default function Home() {
     const {error}=await supabase.from("orders").insert({order_number:orderNo,customer_name:customer.name.trim(),customer_phone:customer.phone.trim(),delivery_address:orderAddress,customer_notes:customerNotes.trim()||null,items:orderItems,subtotal:total,total,order_type:orderType,payment_method:paymentMethod,delivery_distance_km:orderType==="delivery"?deliveryDistanceKm:null,delivery_fee:orderType==="delivery"?deliveryFee:0,status:"new"});
     if(error){setOrderStatus("We could not save your order. Please try again or call the restaurant.");setPlacingOrder(false);return;}
     setPlacedOrderNumber(orderNo);
+    const whatsappLines=[
+      "NEW CAFE BARBEQUE ORDER",
+      "Order: "+orderNo,
+      "Customer: "+customer.name.trim(),
+      "Phone: "+customer.phone.trim(),
+      "Type: "+(orderType==="dine_in"?"Dine-in":orderType==="takeaway"?"Takeaway":"Delivery"),
+      "Items:",
+      ...orderItems.map(item=>"- "+item.name+(item.variant?" ("+item.variant+")":"")+" x"+item.quantity+" = ₹"+item.line_total),
+      "Subtotal: ₹"+total,
+      "Delivery fee: ₹"+(orderType==="delivery"?deliveryFee:0),
+      "Total: ₹"+(total+(orderType==="delivery"?deliveryFee:0)),
+      "Payment: "+paymentMethod.toUpperCase(),
+      "Address: "+orderAddress,
+      customerNotes.trim()?"Notes: "+customerNotes.trim():"",
+      "Track: "+window.location.origin+"/track?code="+orderNo
+    ].filter(Boolean).join("\\n");
+    if(whatsappWindow)whatsappWindow.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(whatsappLines);
     setOrderStatus("Your order has been placed successfully.");
     setCart({});setCustomer({name:"",phone:"",address:""});setCustomerNotes("");setOrderType("delivery");setPaymentMethod("cash");setLocationLink("");setLocationStatus("");setLocationAccuracy(null);setDeliveryDistanceKm(null);setDeliveryQuoteStatus("");setCopyStatus("");setPlacingOrder(false);
     setCartOpen(false);
