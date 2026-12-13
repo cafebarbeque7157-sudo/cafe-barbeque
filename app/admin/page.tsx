@@ -82,7 +82,7 @@ export default function AdminPage(){
    cancelled:{title:"Order Cancelled",detail:"Your order has been cancelled. Please contact CAFE BARBEQUE if you need assistance."}
   };
   const update=updates[o.status]||updates.new;
-  const message="Hello Dear Customer,\\n\\n"+update.detail+"\\n\\nCAFE BARBEQUE · KUNDARA\\nOrder Code: "+o.order_number+"\\nOrder Status: "+update.title+"\\n\\nTrack your order here:\\n"+trackingLink+"\\n\\nOpen the link and enter the phone number used for your order to securely view the latest status.\\n\\nThank you for choosing CAFE BARBEQUE!";
+  const message="Hello Dear Customer,\n\nYour order has been accepted.\n\nCAFE BARBEQUE · KUNDARA\n\nOrder Code: "+o.order_number+"\nOrder Status: "+update.title+"\n\nTrack your order here:\n"+trackingLink+"\n\nYou can check your order status using the tracking link above.\n\nThank you for choosing CAFE BARBEQUE!";
   window.open("https://wa.me/"+number+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
  }
  async function rejectOrder(o:CustomerOrder){if(o.status!=="new")return;const confirmed=window.confirm(`Reject order ${o.order_number}? The customer will see the order as cancelled when they check its status.`);if(!confirmed)return;await updateOrderStatus(o.id,"cancelled");}
