@@ -9,10 +9,10 @@ export default function AdminSplash() {
   }, []);
   if (!visible) return null;
   return (
-    <div className="admin-splash" aria-label="Opening CAFE BARBEQUE Admin">
+    <div className="admin-splash" aria-label="Opening TAIZZ MANDI Admin">
       <div className="admin-splash-mark">
         <span className="admin-splash-line" />
-        <span className="admin-splash-name">CAFE BARBEQUE</span>
+        <span className="admin-splash-name">TAIZZ MANDI</span>
         <span className="admin-splash-caption">ADMIN</span>
       </div>
     </div>
