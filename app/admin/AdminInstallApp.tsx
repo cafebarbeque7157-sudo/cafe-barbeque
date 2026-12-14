@@ -23,7 +23,7 @@ export default function AdminInstallApp() {
     setPromptEvent(null);
   };
   return <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:14,flexWrap:"wrap",padding:"13px 16px",margin:"0 0 18px",border:"1px solid rgba(215,173,84,.35)",borderRadius:12,background:"rgba(215,173,84,.08)"}}>
-    <div><strong style={{display:"block",fontSize:13,color:"#f4ead2"}}>TAIZZ MANDI Admin</strong><span style={{fontSize:11,color:"#b9ad99"}}>Install the private admin panel on this device.</span>{message && <span role="status" style={{display:"block",fontSize:11,color:"#d7ad54",marginTop:6}}>{message}</span>}</div>
+    <div><strong style={{display:"block",fontSize:13,color:"#f4ead2"}}>CAFE BARBEQUE Admin</strong><span style={{fontSize:11,color:"#b9ad99"}}>Install the private admin panel on this device.</span>{message && <span role="status" style={{display:"block",fontSize:11,color:"#d7ad54",marginTop:6}}>{message}</span>}</div>
     <button type="button" onClick={install} disabled={installed} style={{border:0,borderRadius:7,padding:"11px 16px",background:"#d7ad54",color:"#17120a",fontSize:10,fontWeight:800,letterSpacing:1,cursor:"pointer",opacity:installed ? 0.65 : 1}}>{installed ? "ADMIN APP INSTALLED ✓" : "INSTALL ADMIN APP"}</button>
   </div>;
 }

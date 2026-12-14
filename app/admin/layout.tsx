@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "TAIZZ MANDI Admin",
-  applicationName: "TAIZZ MANDI Admin",
+  title: "CAFE BARBEQUE Admin",
+  applicationName: "CAFE BARBEQUE Admin",
   manifest: "/admin/manifest.webmanifest",
-  themeColor: "#0b5b4e",
+  themeColor: "#0B0B0B",
 };
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {

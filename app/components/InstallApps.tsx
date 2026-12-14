@@ -10,7 +10,7 @@ export default function InstallApps() {
     setIsInstalled(window.matchMedia("(display-mode: standalone)").matches || (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
     if (window.__cbInstallPrompt) setInstallPrompt(window.__cbInstallPrompt);
     const onReady = () => setInstallPrompt(window.__cbInstallPrompt ?? null);
-    const onInstalled = () => { setIsInstalled(true); setInstallPrompt(null); window.__cbInstallPrompt = undefined; setMessage("TAIZZ MANDI is installed on your home screen."); };
+    const onInstalled = () => { setIsInstalled(true); setInstallPrompt(null); window.__cbInstallPrompt = undefined; setMessage("CAFE BARBEQUE is installed on your home screen."); };
     window.addEventListener("cb-install-ready", onReady);
     window.addEventListener("appinstalled", onInstalled);
     return () => { window.removeEventListener("cb-install-ready", onReady); window.removeEventListener("appinstalled", onInstalled); };
@@ -27,9 +27,9 @@ export default function InstallApps() {
   };
   return (
     <section className="install-app-section wrap" id="install-app">
-      <div className="install-app-heading"><p className="eyebrow">QUICK ACCESS</p><h2>Install <em>TAIZZ MANDI.</em></h2><p>Add our online ordering app to your home screen, just like your favourite food apps.</p></div>
+      <div className="install-app-heading"><p className="eyebrow">QUICK ACCESS</p><h2>Install <em>CAFE BARBEQUE.</em></h2><p>Add our online ordering app to your home screen, just like your favourite food apps.</p></div>
       <div className="install-app-grid install-customer-only"><article className="install-app-card">
-        <div className="install-app-icon" aria-hidden="true">🍗</div><h3>TAIZZ MANDI Online Order</h3>
+        <div className="install-app-icon" aria-hidden="true">🍗</div><h3>CAFE BARBEQUE Online Order</h3>
         <p>Open our menu, choose your favourites and order directly from your phone.</p>
         <button type="button" className="gold-btn install-app-button" onClick={install} disabled={isInstalled}>{isInstalled ? "INSTALLED ✓" : "INSTALL"}</button>
         {message && <p className="install-app-help" role="status">{message}</p>}

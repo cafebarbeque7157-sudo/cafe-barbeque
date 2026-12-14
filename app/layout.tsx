@@ -2,20 +2,20 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TAIZZ MANDI Online Order",
-  description: "TAIZZ MANDI — browse the menu and order online.",
-  applicationName: "TAIZZ MANDI",
+  title: "CAFE BARBEQUE Online Order",
+  description: "Arabic-style grills, crispy chicken and more in Kundara, Kerala. Order directly on WhatsApp.",
+  applicationName: "CAFE BARBEQUE",
   appleWebApp: {
     capable: true,
-    title: "TAIZZ MANDI",
+    title: "CAFE BARBEQUE",
     statusBarStyle: "black-translucent",
   },
   formatDetection: { telephone: false },
-  icons: { icon: [{ url: "/taizz-mandi-logo.svg", sizes: "any", type: "image/svg+xml" }, { url: "/taizz-mandi-logo.svg", sizes: "any", type: "image/svg+xml" }, { url: "/icon.svg", type: "image/svg+xml" }], apple: "/taizz-mandi-logo.svg" },
+  icons: { icon: [{ url: "/admin/app-icon?size=192", sizes: "192x192", type: "image/png" }, { url: "/admin/app-icon?size=512", sizes: "512x512", type: "image/png" }, { url: "/icon.svg", type: "image/svg+xml" }], apple: "/admin/app-icon?size=512" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b5b4e",
+  themeColor: "#a62932",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                       });
                     });
                   } catch (error) {
-                    console.warn("TAIZZ MANDI app update check failed", error);
+                    console.warn("CAFE BARBEQUE app update check failed", error);
                   }
                 });
               }

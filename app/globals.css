@@ -275,17 +275,3 @@ footer{background:linear-gradient(110deg,#e9e2d4,#dfe8da);border-top:1px solid #
 .dish-size-options .add-btn:hover{background:#a42d34}
 .brand img,.site-logo{object-fit:contain;background:#fff;border-radius:50%;padding:2px;border:1px solid #b52a34}
 @media(max-width:760px){.dish-grid{grid-template-columns:1fr;gap:12px}.dish-text-mark{min-height:34px;padding-top:9px}}
-
-
-/* TAIZZ MANDI emerald-and-gold brand refresh */
-:root{--gold:#c9a43b;--gold2:#efd36d;--red:#0b5b4e}
-.announcement{background:linear-gradient(90deg,#0b5b4e,#126c5b,#0b5b4e);color:#f5df86}
-.brand b,.text-link,.eyebrow,.hero-note span{color:#b28a22}
-.nav{border-bottom-color:rgba(11,91,78,.2)}
-.outline-btn,.add-btn{border-color:#b28a22}
-.gold-btn{background:linear-gradient(110deg,#c9a43b,#f0d779);color:#09241e}
-.gold-btn:hover{background:#f8e9a9}
-.ticker{color:#9b771d;border-color:#c9b878}
-.hero h1 em,h2 em{color:#f0d779}
-.hero .eyebrow,.hero .hero-note span{color:#f0d779}
-.sticky-cart{border-top-color:#b28a22}
